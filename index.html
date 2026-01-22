@@ -1,0 +1,2067 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MaternalCare Pro - Hospital Maternal Health Reporting System</title>
+    <meta name="description" content="Professional maternal health data collection and reporting system for hospitals and health facilities">
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary-color: #1e3a5f;
+            --secondary-color: #2d5a87;
+            --accent-color: #3d7ab5;
+        }
+        .gradient-bg {
+            background: linear-gradient(135deg, var(--primary-color) 0%, var(--secondary-color) 50%, var(--accent-color) 100%);
+        }
+        .dark .gradient-bg {
+            background: linear-gradient(135deg, #0f172a 0%, #1e293b 50%, #334155 100%);
+        }
+        .form-section {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+        }
+        .dark .form-section {
+            background: rgba(30, 41, 59, 0.95);
+        }
+        .input-field:focus {
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.3);
+        }
+        .progress-bar {
+            transition: width 0.3s ease;
+        }
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-5px); }
+            75% { transform: translateX(5px); }
+        }
+        .shake {
+            animation: shake 0.5s ease-in-out;
+        }
+        @keyframes float {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+        .float-animation {
+            animation: float 3s ease-in-out infinite;
+        }
+        @keyframes pulse-red {
+            0%, 100% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.7); }
+            50% { box-shadow: 0 0 0 10px rgba(239, 68, 68, 0); }
+        }
+        .pulse-danger {
+            animation: pulse-red 1.5s infinite;
+        }
+        .offline-banner {
+            display: none;
+        }
+        .offline .offline-banner {
+            display: flex;
+        }
+        @media print {
+            .no-print { display: none !important; }
+            .print-only { display: block !important; }
+            body { background: white !important; }
+            .form-section { box-shadow: none !important; }
+        }
+        .print-only { display: none; }
+        
+        .batch-table {
+            font-size: 0.75rem;
+        }
+        .batch-table input {
+            width: 100%;
+            min-width: 50px;
+            padding: 4px 6px;
+            text-align: center;
+            border: 1px solid #e5e7eb;
+            border-radius: 4px;
+        }
+        .batch-table input:focus {
+            outline: none;
+            border-color: #3b82f6;
+            box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.2);
+        }
+        .dark .batch-table input {
+            background: #374151;
+            border-color: #4b5563;
+            color: white;
+        }
+        
+        @keyframes processing {
+            0% { opacity: 0.5; }
+            50% { opacity: 1; }
+            100% { opacity: 0.5; }
+        }
+        .processing {
+            animation: processing 1s infinite;
+        }
+        
+        .autosave-indicator {
+            transition: opacity 0.3s ease;
+        }
+        
+        .hero-pattern {
+            background-image: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23ffffff' fill-opacity='0.05'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+        }
+        
+        .feature-card:hover {
+            transform: translateY(-5px);
+        }
+        
+        .pricing-card:hover {
+            transform: scale(1.02);
+        }
+        
+        .login-modal {
+            backdrop-filter: blur(10px);
+        }
+    </style>
+</head>
+<body class="min-h-screen bg-gray-50 dark:bg-gray-900 transition-colors duration-300">
+
+    <!-- Landing Page -->
+    <div id="landingPage" class="min-h-screen">
+        <!-- Navigation -->
+        <nav class="bg-white/95 dark:bg-gray-900/95 backdrop-blur-sm fixed w-full z-50 shadow-sm">
+            <div class="container mx-auto px-4 py-3">
+                <div class="flex items-center justify-between">
+                    <div class="flex items-center gap-3">
+                        <div class="bg-gradient-to-br from-blue-600 to-blue-800 p-2 rounded-xl">
+                            <i class="fas fa-heart-pulse text-white text-xl"></i>
+                        </div>
+                        <div>
+                            <h1 class="text-xl font-bold text-gray-800 dark:text-white">MaternalCare<span class="text-blue-600">Pro</span></h1>
+                            <p class="text-xs text-gray-500 dark:text-gray-400">Hospital Reporting System</p>
+                        </div>
+                    </div>
+                    <div class="flex items-center gap-4">
+                        <a href="#features" class="hidden md:inline text-gray-600 dark:text-gray-300 hover:text-blue-600 transition">Features</a>
+                        <a href="#pricing" class="hidden md:inline text-gray-600 dark:text-gray-300 hover:text-blue-600 transition">Pricing</a>
+                        <a href="#contact" class="hidden md:inline text-gray-600 dark:text-gray-300 hover:text-blue-600 transition">Contact</a>
+                        <button onclick="toggleDarkMode()" class="p-2 rounded-lg bg-gray-100 dark:bg-gray-800 text-gray-600 dark:text-gray-300 hover:bg-gray-200 dark:hover:bg-gray-700 transition">
+                            <i class="fas fa-moon" id="darkModeIcon"></i>
+                        </button>
+                        <button onclick="showLoginModal()" class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg font-medium transition">
+                            <i class="fas fa-sign-in-alt mr-2"></i>Login
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </nav>
+
+        <!-- Hero Section -->
+        <section class="gradient-bg hero-pattern pt-24 pb-16 md:pt-32 md:pb-24">
+            <div class="container mx-auto px-4">
+                <div class="flex flex-col md:flex-row items-center gap-8">
+                    <div class="flex-1 text-center md:text-left">
+                        <div class="inline-block bg-white/20 text-white px-4 py-1 rounded-full text-sm mb-4">
+                            <i class="fas fa-star mr-2"></i>Trusted by 50+ Health Facilities
+                        </div>
+                        <h1 class="text-4xl md:text-5xl font-bold text-white mb-6 leading-tight">
+                            Streamline Your <br><span class="text-blue-300">Maternal Health</span> Reporting
+                        </h1>
+                        <p class="text-blue-100 text-lg mb-8 max-w-xl">
+                            Professional data collection system for tracking deliveries, complications, and referrals. 
+                            Get real-time insights and generate reports instantly.
+                        </p>
+                        <div class="flex flex-col sm:flex-row gap-4 justify-center md:justify-start">
+                            <button onclick="showLoginModal()" class="bg-white text-blue-600 px-8 py-4 rounded-xl font-bold text-lg hover:bg-blue-50 transition shadow-lg">
+                                <i class="fas fa-rocket mr-2"></i>Start Free Trial
+                            </button>
+                            <button onclick="startDemo()" class="bg-white/20 text-white px-8 py-4 rounded-xl font-bold text-lg hover:bg-white/30 transition border-2 border-white/30">
+                                <i class="fas fa-play mr-2"></i>View Demo
+                            </button>
+                        </div>
+                    </div>
+                    <div class="flex-1 float-animation">
+                        <div class="bg-white/10 backdrop-blur-sm rounded-2xl p-6 border border-white/20">
+                            <div class="grid grid-cols-2 gap-4">
+                                <div class="bg-white/20 rounded-xl p-4 text-center">
+                                    <div class="text-3xl font-bold text-white">1,234</div>
+                                    <div class="text-blue-200 text-sm">Deliveries Tracked</div>
+                                </div>
+                                <div class="bg-white/20 rounded-xl p-4 text-center">
+                                    <div class="text-3xl font-bold text-white">50+</div>
+                                    <div class="text-blue-200 text-sm">Facilities</div>
+                                </div>
+                                <div class="bg-white/20 rounded-xl p-4 text-center">
+                                    <div class="text-3xl font-bold text-white">99.9%</div>
+                                    <div class="text-blue-200 text-sm">Uptime</div>
+                                </div>
+                                <div class="bg-white/20 rounded-xl p-4 text-center">
+                                    <div class="text-3xl font-bold text-white">24/7</div>
+                                    <div class="text-blue-200 text-sm">Support</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Features Section -->
+        <section id="features" class="py-16 bg-gray-50 dark:bg-gray-900">
+            <div class="container mx-auto px-4">
+                <div class="text-center mb-12">
+                    <h2 class="text-3xl font-bold text-gray-800 dark:text-white mb-4">Powerful Features</h2>
+                    <p class="text-gray-600 dark:text-gray-400 max-w-2xl mx-auto">Everything you need to manage maternal health data efficiently</p>
+                </div>
+                <div class="grid md:grid-cols-3 gap-6">
+                    <div class="feature-card bg-white dark:bg-gray-800 p-6 rounded-2xl shadow-lg transition duration-300">
+                        <div class="w-14 h-14 bg-blue-100 dark:bg-blue-900 rounded-xl flex items-center justify-center mb-4">
+                            <i class="fas fa-table text-blue-600 dark:text-blue-400 text-2xl"></i>
+                        </div>
+                        <h3 class="text-xl font-bold text-gray-800 dark:text-white mb-2">Batch Data Entry</h3>
+                        <p class="text-gray-600 dark:text-gray-400">Enter data for multiple hospitals at once with our spreadsheet-like interface.</p>
+                    </div>
+                    <div class="feature-card bg-white dark:bg-gray-800 p-6 rounded-2xl shadow-lg transition duration-300">
+                        <div class="w-14 h-14 bg-green-100 dark:bg-green-900 rounded-xl flex items-center justify-center mb-4">
+                            <i class="fas fa-chart-line text-green-600 dark:text-green-400 text-2xl"></i>
+                        </div>
+                        <h3 class="text-xl font-bold text-gray-800 dark:text-white mb-2">Real-time Dashboard</h3>
+                        <p class="text-gray-600 dark:text-gray-400">Live statistics and visualizations of your maternal health data.</p>
+                    </div>
+                    <div class="feature-card bg-white dark:bg-gray-800 p-6 rounded-2xl shadow-lg transition duration-300">
+                        <div class="w-14 h-14 bg-purple-100 dark:bg-purple-900 rounded-xl flex items-center justify-center mb-4">
+                            <i class="fas fa-cloud text-purple-600 dark:text-purple-400 text-2xl"></i>
+                        </div>
+                        <h3 class="text-xl font-bold text-gray-800 dark:text-white mb-2">Cloud Sync</h3>
+                        <p class="text-gray-600 dark:text-gray-400">Automatic backup to Google Sheets with offline support.</p>
+                    </div>
+                    <div class="feature-card bg-white dark:bg-gray-800 p-6 rounded-2xl shadow-lg transition duration-300">
+                        <div class="w-14 h-14 bg-red-100 dark:bg-red-900 rounded-xl flex items-center justify-center mb-4">
+                            <i class="fas fa-bell text-red-600 dark:text-red-400 text-2xl"></i>
+                        </div>
+                        <h3 class="text-xl font-bold text-gray-800 dark:text-white mb-2">Alert System</h3>
+                        <p class="text-gray-600 dark:text-gray-400">Instant notifications for critical events like maternal deaths.</p>
+                    </div>
+                    <div class="feature-card bg-white dark:bg-gray-800 p-6 rounded-2xl shadow-lg transition duration-300">
+                        <div class="w-14 h-14 bg-yellow-100 dark:bg-yellow-900 rounded-xl flex items-center justify-center mb-4">
+                            <i class="fas fa-file-pdf text-yellow-600 dark:text-yellow-400 text-2xl"></i>
+                        </div>
+                        <h3 class="text-xl font-bold text-gray-800 dark:text-white mb-2">Report Generation</h3>
+                        <p class="text-gray-600 dark:text-gray-400">Export professional PDF reports and share via WhatsApp.</p>
+                    </div>
+                    <div class="feature-card bg-white dark:bg-gray-800 p-6 rounded-2xl shadow-lg transition duration-300">
+                        <div class="w-14 h-14 bg-indigo-100 dark:bg-indigo-900 rounded-xl flex items-center justify-center mb-4">
+                            <i class="fas fa-users text-indigo-600 dark:text-indigo-400 text-2xl"></i>
+                        </div>
+                        <h3 class="text-xl font-bold text-gray-800 dark:text-white mb-2">Multi-User Access</h3>
+                        <p class="text-gray-600 dark:text-gray-400">Multiple facilities can submit data to one central location.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Pricing Section -->
+        <section id="pricing" class="py-16 bg-white dark:bg-gray-800">
+            <div class="container mx-auto px-4">
+                <div class="text-center mb-12">
+                    <h2 class="text-3xl font-bold text-gray-800 dark:text-white mb-4">Simple Pricing</h2>
+                    <p class="text-gray-600 dark:text-gray-400 max-w-2xl mx-auto">Choose the plan that fits your needs</p>
+                </div>
+                <div class="grid md:grid-cols-3 gap-8 max-w-5xl mx-auto">
+                    <!-- Basic Plan -->
+                    <div class="pricing-card bg-gray-50 dark:bg-gray-700 rounded-2xl p-8 transition duration-300">
+                        <div class="text-center mb-6">
+                            <h3 class="text-xl font-bold text-gray-800 dark:text-white mb-2">Basic</h3>
+                            <div class="text-4xl font-bold text-gray-800 dark:text-white">Free</div>
+                            <p class="text-gray-500 dark:text-gray-400">For small clinics</p>
+                        </div>
+                        <ul class="space-y-3 mb-8">
+                            <li class="flex items-center text-gray-600 dark:text-gray-300">
+                                <i class="fas fa-check text-green-500 mr-3"></i>Single hospital entry
+                            </li>
+                            <li class="flex items-center text-gray-600 dark:text-gray-300">
+                                <i class="fas fa-check text-green-500 mr-3"></i>Basic dashboard
+                            </li>
+                            <li class="flex items-center text-gray-600 dark:text-gray-300">
+                                <i class="fas fa-check text-green-500 mr-3"></i>Google Sheets export
+                            </li>
+                            <li class="flex items-center text-gray-400">
+                                <i class="fas fa-times text-gray-400 mr-3"></i>Batch entry
+                            </li>
+                            <li class="flex items-center text-gray-400">
+                                <i class="fas fa-times text-gray-400 mr-3"></i>Priority support
+                            </li>
+                        </ul>
+                        <button onclick="showLoginModal()" class="w-full bg-gray-200 dark:bg-gray-600 text-gray-800 dark:text-white py-3 rounded-xl font-bold hover:bg-gray-300 dark:hover:bg-gray-500 transition">
+                            Get Started
+                        </button>
+                    </div>
+                    
+                    <!-- Pro Plan -->
+                    <div class="pricing-card bg-gradient-to-br from-blue-600 to-blue-800 rounded-2xl p-8 transition duration-300 transform scale-105 shadow-2xl relative">
+                        <div class="absolute -top-4 left-1/2 transform -translate-x-1/2 bg-yellow-400 text-yellow-900 px-4 py-1 rounded-full text-sm font-bold">
+                            MOST POPULAR
+                        </div>
+                        <div class="text-center mb-6">
+                            <h3 class="text-xl font-bold text-white mb-2">Professional</h3>
+                            <div class="text-4xl font-bold text-white">KES 2,500<span class="text-lg font-normal">/mo</span></div>
+                            <p class="text-blue-200">Per subcounty</p>
+                        </div>
+                        <ul class="space-y-3 mb-8">
+                            <li class="flex items-center text-white">
+                                <i class="fas fa-check text-green-300 mr-3"></i>Up to 50 hospitals
+                            </li>
+                            <li class="flex items-center text-white">
+                                <i class="fas fa-check text-green-300 mr-3"></i>Batch data entry
+                            </li>
+                            <li class="flex items-center text-white">
+                                <i class="fas fa-check text-green-300 mr-3"></i>Advanced dashboard
+                            </li>
+                            <li class="flex items-center text-white">
+                                <i class="fas fa-check text-green-300 mr-3"></i>WhatsApp sharing
+                            </li>
+                            <li class="flex items-center text-white">
+                                <i class="fas fa-check text-green-300 mr-3"></i>Email support
+                            </li>
+                        </ul>
+                        <button onclick="showLoginModal()" class="w-full bg-white text-blue-600 py-3 rounded-xl font-bold hover:bg-blue-50 transition">
+                            Start Free Trial
+                        </button>
+                    </div>
+                    
+                    <!-- Enterprise Plan -->
+                    <div class="pricing-card bg-gray-50 dark:bg-gray-700 rounded-2xl p-8 transition duration-300">
+                        <div class="text-center mb-6">
+                            <h3 class="text-xl font-bold text-gray-800 dark:text-white mb-2">Enterprise</h3>
+                            <div class="text-4xl font-bold text-gray-800 dark:text-white">Custom</div>
+                            <p class="text-gray-500 dark:text-gray-400">For counties</p>
+                        </div>
+                        <ul class="space-y-3 mb-8">
+                            <li class="flex items-center text-gray-600 dark:text-gray-300">
+                                <i class="fas fa-check text-green-500 mr-3"></i>Unlimited hospitals
+                            </li>
+                            <li class="flex items-center text-gray-600 dark:text-gray-300">
+                                <i class="fas fa-check text-green-500 mr-3"></i>Multiple subcounties
+                            </li>
+                            <li class="flex items-center text-gray-600 dark:text-gray-300">
+                                <i class="fas fa-check text-green-500 mr-3"></i>Custom branding
+                            </li>
+                            <li class="flex items-center text-gray-600 dark:text-gray-300">
+                                <i class="fas fa-check text-green-500 mr-3"></i>API access
+                            </li>
+                            <li class="flex items-center text-gray-600 dark:text-gray-300">
+                                <i class="fas fa-check text-green-500 mr-3"></i>24/7 phone support
+                            </li>
+                        </ul>
+                        <button onclick="showContactModal()" class="w-full bg-gray-200 dark:bg-gray-600 text-gray-800 dark:text-white py-3 rounded-xl font-bold hover:bg-gray-300 dark:hover:bg-gray-500 transition">
+                            Contact Sales
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Testimonials -->
+        <section class="py-16 bg-gray-50 dark:bg-gray-900">
+            <div class="container mx-auto px-4">
+                <div class="text-center mb-12">
+                    <h2 class="text-3xl font-bold text-gray-800 dark:text-white mb-4">What Our Users Say</h2>
+                </div>
+                <div class="grid md:grid-cols-3 gap-6 max-w-5xl mx-auto">
+                    <div class="bg-white dark:bg-gray-800 p-6 rounded-2xl shadow-lg">
+                        <div class="flex items-center mb-4">
+                            <div class="w-12 h-12 bg-blue-100 rounded-full flex items-center justify-center mr-4">
+                                <i class="fas fa-user text-blue-600"></i>
+                            </div>
+                            <div>
+                                <div class="font-bold text-gray-800 dark:text-white">Dr. Jane Wanjiku</div>
+                                <div class="text-sm text-gray-500">County Hospital</div>
+                            </div>
+                        </div>
+                        <p class="text-gray-600 dark:text-gray-400">"This system has revolutionized how we track maternal health data. Reporting that took hours now takes minutes!"</p>
+                        <div class="flex text-yellow-400 mt-4">
+                            <i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i>
+                        </div>
+                    </div>
+                    <div class="bg-white dark:bg-gray-800 p-6 rounded-2xl shadow-lg">
+                        <div class="flex items-center mb-4">
+                            <div class="w-12 h-12 bg-green-100 rounded-full flex items-center justify-center mr-4">
+                                <i class="fas fa-user text-green-600"></i>
+                            </div>
+                            <div>
+                                <div class="font-bold text-gray-800 dark:text-white">Nurse Mary Akinyi</div>
+                                <div class="text-sm text-gray-500">Sub-County Health Office</div>
+                            </div>
+                        </div>
+                        <p class="text-gray-600 dark:text-gray-400">"The batch entry feature saves me so much time. I can enter data for all 20 facilities in under 30 minutes."</p>
+                        <div class="flex text-yellow-400 mt-4">
+                            <i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i>
+                        </div>
+                    </div>
+                    <div class="bg-white dark:bg-gray-800 p-6 rounded-2xl shadow-lg">
+                        <div class="flex items-center mb-4">
+                            <div class="w-12 h-12 bg-purple-100 rounded-full flex items-center justify-center mr-4">
+                                <i class="fas fa-user text-purple-600"></i>
+                            </div>
+                            <div>
+                                <div class="font-bold text-gray-800 dark:text-white">Mr. John Omondi</div>
+                                <div class="text-sm text-gray-500">Health Records Officer</div>
+                            </div>
+                        </div>
+                        <p class="text-gray-600 dark:text-gray-400">"The offline feature is a lifesaver. Even when internet is down, I can still collect data and sync later."</p>
+                        <div class="flex text-yellow-400 mt-4">
+                            <i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star-half-alt"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Contact Section -->
+        <section id="contact" class="py-16 bg-white dark:bg-gray-800">
+            <div class="container mx-auto px-4">
+                <div class="max-w-4xl mx-auto">
+                    <div class="text-center mb-12">
+                        <h2 class="text-3xl font-bold text-gray-800 dark:text-white mb-4">Get In Touch</h2>
+                        <p class="text-gray-600 dark:text-gray-400">Ready to streamline your maternal health reporting?</p>
+                    </div>
+                    <div class="grid md:grid-cols-2 gap-8">
+                        <div>
+                            <h3 class="text-xl font-bold text-gray-800 dark:text-white mb-4">Contact Information</h3>
+                            <div class="space-y-4">
+                                <div class="flex items-center text-gray-600 dark:text-gray-300">
+                                    <i class="fas fa-phone w-8 text-blue-600"></i>
+                                    <span>+254 700 123 456</span>
+                                </div>
+                                <div class="flex items-center text-gray-600 dark:text-gray-300">
+                                    <i class="fas fa-envelope w-8 text-blue-600"></i>
+                                    <span>info@maternalcarepro.co.ke</span>
+                                </div>
+                                <div class="flex items-center text-gray-600 dark:text-gray-300">
+                                    <i class="fas fa-map-marker-alt w-8 text-blue-600"></i>
+                                    <span>Nairobi, Kenya</span>
+                                </div>
+                                <div class="flex items-center text-gray-600 dark:text-gray-300">
+                                    <i class="fab fa-whatsapp w-8 text-green-600"></i>
+                                    <span>+254 700 123 456</span>
+                                </div>
+                            </div>
+                            <div class="mt-6 flex gap-4">
+                                <a href="#" class="w-10 h-10 bg-blue-600 text-white rounded-full flex items-center justify-center hover:bg-blue-700 transition">
+                                    <i class="fab fa-facebook-f"></i>
+                                </a>
+                                <a href="#" class="w-10 h-10 bg-blue-400 text-white rounded-full flex items-center justify-center hover:bg-blue-500 transition">
+                                    <i class="fab fa-twitter"></i>
+                                </a>
+                                <a href="#" class="w-10 h-10 bg-blue-700 text-white rounded-full flex items-center justify-center hover:bg-blue-800 transition">
+                                    <i class="fab fa-linkedin-in"></i>
+                                </a>
+                            </div>
+                        </div>
+                        <div>
+                            <form id="contactForm" class="space-y-4" onsubmit="submitContactForm(event)">
+                                <input type="text" placeholder="Your Name" required
+                                       class="w-full p-3 border border-gray-300 dark:border-gray-600 rounded-lg focus:border-blue-500 outline-none dark:bg-gray-700 dark:text-white">
+                                <input type="email" placeholder="Your Email" required
+                                       class="w-full p-3 border border-gray-300 dark:border-gray-600 rounded-lg focus:border-blue-500 outline-none dark:bg-gray-700 dark:text-white">
+                                <input type="text" placeholder="Organization/Hospital"
+                                       class="w-full p-3 border border-gray-300 dark:border-gray-600 rounded-lg focus:border-blue-500 outline-none dark:bg-gray-700 dark:text-white">
+                                <textarea placeholder="Your Message" rows="4" required
+                                          class="w-full p-3 border border-gray-300 dark:border-gray-600 rounded-lg focus:border-blue-500 outline-none dark:bg-gray-700 dark:text-white"></textarea>
+                                <button type="submit" class="w-full bg-blue-600 hover:bg-blue-700 text-white py-3 rounded-lg font-bold transition">
+                                    <i class="fas fa-paper-plane mr-2"></i>Send Message
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Footer -->
+        <footer class="bg-gray-900 text-white py-12">
+            <div class="container mx-auto px-4">
+                <div class="grid md:grid-cols-4 gap-8 mb-8">
+                    <div>
+                        <div class="flex items-center gap-2 mb-4">
+                            <div class="bg-gradient-to-br from-blue-600 to-blue-800 p-2 rounded-xl">
+                                <i class="fas fa-heart-pulse text-white"></i>
+                            </div>
+                            <span class="text-xl font-bold">MaternalCare<span class="text-blue-400">Pro</span></span>
+                        </div>
+                        <p class="text-gray-400 text-sm">Professional maternal health data collection and reporting system for healthcare facilities.</p>
+                    </div>
+                    <div>
+                        <h4 class="font-bold mb-4">Product</h4>
+                        <ul class="space-y-2 text-gray-400 text-sm">
+                            <li><a href="#features" class="hover:text-white transition">Features</a></li>
+                            <li><a href="#pricing" class="hover:text-white transition">Pricing</a></li>
+                            <li><a href="#" class="hover:text-white transition">Documentation</a></li>
+                            <li><a href="#" class="hover:text-white transition">API</a></li>
+                        </ul>
+                    </div>
+                    <div>
+                        <h4 class="font-bold mb-4">Company</h4>
+                        <ul class="space-y-2 text-gray-400 text-sm">
+                            <li><a href="#" class="hover:text-white transition">About Us</a></li>
+                            <li><a href="#contact" class="hover:text-white transition">Contact</a></li>
+                            <li><a href="#" class="hover:text-white transition">Careers</a></li>
+                            <li><a href="#" class="hover:text-white transition">Blog</a></li>
+                        </ul>
+                    </div>
+                    <div>
+                        <h4 class="font-bold mb-4">Legal</h4>
+                        <ul class="space-y-2 text-gray-400 text-sm">
+                            <li><a href="#" class="hover:text-white transition">Privacy Policy</a></li>
+                            <li><a href="#" class="hover:text-white transition">Terms of Service</a></li>
+                            <li><a href="#" class="hover:text-white transition">Data Protection</a></li>
+                        </ul>
+                    </div>
+                </div>
+                <div class="border-t border-gray-800 pt-8 text-center text-gray-400 text-sm">
+                    <p>&copy; 2024 MaternalCarePro. All rights reserved. | Made with <i class="fas fa-heart text-red-500"></i> in Kenya</p>
+                </div>
+            </div>
+        </footer>
+    </div>
+
+    <!-- Login Modal -->
+    <div id="loginModal" class="fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4 login-modal" style="display: none;">
+        <div class="bg-white dark:bg-gray-800 rounded-2xl max-w-md w-full p-8 shadow-2xl">
+            <div class="text-center mb-6">
+                <div class="bg-gradient-to-br from-blue-600 to-blue-800 p-3 rounded-xl inline-block mb-4">
+                    <i class="fas fa-heart-pulse text-white text-2xl"></i>
+                </div>
+                <h2 class="text-2xl font-bold text-gray-800 dark:text-white">Welcome Back</h2>
+                <p class="text-gray-500 dark:text-gray-400 text-sm">Sign in to your account</p>
+            </div>
+            <form onsubmit="handleLogin(event)" class="space-y-4">
+                <div>
+                    <label class="block text-gray-700 dark:text-gray-300 font-medium mb-2">Subcounty Code</label>
+                    <input type="text" id="loginSubcounty" required placeholder="e.g., KISUMU-EAST"
+                           class="w-full p-3 border border-gray-300 dark:border-gray-600 rounded-lg focus:border-blue-500 outline-none dark:bg-gray-700 dark:text-white">
+                </div>
+                <div>
+                    <label class="block text-gray-700 dark:text-gray-300 font-medium mb-2">Password</label>
+                    <input type="password" id="loginPassword" required placeholder="Enter your password"
+                           class="w-full p-3 border border-gray-300 dark:border-gray-600 rounded-lg focus:border-blue-500 outline-none dark:bg-gray-700 dark:text-white">
+                </div>
+                <div class="flex items-center justify-between text-sm">
+                    <label class="flex items-center text-gray-600 dark:text-gray-400">
+                        <input type="checkbox" class="mr-2"> Remember me
+                    </label>
+                    <a href="#" class="text-blue-600 hover:underline">Forgot password?</a>
+                </div>
+                <button type="submit" class="w-full bg-blue-600 hover:bg-blue-700 text-white py-3 rounded-lg font-bold transition">
+                    <i class="fas fa-sign-in-alt mr-2"></i>Sign In
+                </button>
+            </form>
+            <div class="mt-6 text-center">
+                <p class="text-gray-500 dark:text-gray-400 text-sm">
+                    Don't have an account? <a href="#" onclick="showContactModal(); closeLoginModal();" class="text-blue-600 hover:underline">Contact us</a>
+                </p>
+            </div>
+            <button onclick="closeLoginModal()" class="absolute top-4 right-4 text-gray-400 hover:text-gray-600 text-xl">
+                <i class="fas fa-times"></i>
+            </button>
+        </div>
+    </div>
+
+    <!-- Contact Modal -->
+    <div id="contactModal" class="fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4" style="display: none;">
+        <div class="bg-white dark:bg-gray-800 rounded-2xl max-w-md w-full p-8 shadow-2xl relative">
+            <button onclick="closeContactModal()" class="absolute top-4 right-4 text-gray-400 hover:text-gray-600 text-xl">
+                <i class="fas fa-times"></i>
+            </button>
+            <div class="text-center mb-6">
+                <h2 class="text-2xl font-bold text-gray-800 dark:text-white">Request a Demo</h2>
+                <p class="text-gray-500 dark:text-gray-400 text-sm">We'll get back to you within 24 hours</p>
+            </div>
+            <form onsubmit="submitDemoRequest(event)" class="space-y-4">
+                <input type="text" placeholder="Your Name *" required
+                       class="w-full p-3 border border-gray-300 dark:border-gray-600 rounded-lg focus:border-blue-500 outline-none dark:bg-gray-700 dark:text-white">
+                <input type="tel" placeholder="Phone Number *" required
+                       class="w-full p-3 border border-gray-300 dark:border-gray-600 rounded-lg focus:border-blue-500 outline-none dark:bg-gray-700 dark:text-white">
+                <input type="email" placeholder="Email Address *" required
+                       class="w-full p-3 border border-gray-300 dark:border-gray-600 rounded-lg focus:border-blue-500 outline-none dark:bg-gray-700 dark:text-white">
+                <input type="text" placeholder="Organization/Hospital *" required
+                       class="w-full p-3 border border-gray-300 dark:border-gray-600 rounded-lg focus:border-blue-500 outline-none dark:bg-gray-700 dark:text-white">
+                <select class="w-full p-3 border border-gray-300 dark:border-gray-600 rounded-lg focus:border-blue-500 outline-none dark:bg-gray-700 dark:text-white">
+                    <option value="">Select Plan Interest</option>
+                    <option value="basic">Basic (Free)</option>
+                    <option value="pro">Professional</option>
+                    <option value="enterprise">Enterprise</option>
+                </select>
+                <button type="submit" class="w-full bg-blue-600 hover:bg-blue-700 text-white py-3 rounded-lg font-bold transition">
+                    <i class="fas fa-paper-plane mr-2"></i>Request Demo
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- ============ MAIN APPLICATION (Hidden until login) ============ -->
+    <div id="mainApp" style="display: none;">
+        <!-- Offline Banner -->
+        <div class="offline-banner bg-yellow-500 text-yellow-900 py-2 px-4 text-center font-medium no-print">
+            <i class="fas fa-wifi-slash mr-2"></i>You're offline. Data will be saved locally and synced when online.
+        </div>
+
+        <!-- App Header -->
+        <header class="gradient-bg py-4 shadow-lg no-print">
+            <div class="container mx-auto px-4">
+                <div class="flex items-center justify-between">
+                    <div class="flex items-center gap-4">
+                        <div class="bg-white/20 p-2 rounded-xl">
+                            <i class="fas fa-heart-pulse text-white text-2xl"></i>
+                        </div>
+                        <div>
+                            <h1 class="text-xl md:text-2xl font-bold text-white">MaternalCare<span class="text-blue-300">Pro</span></h1>
+                            <p class="text-blue-200 text-sm" id="subcountyName">Weekly Maternal Health Report</p>
+                        </div>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <span id="autosaveIndicator" class="autosave-indicator text-green-300 text-xs opacity-0">
+                            <i class="fas fa-check-circle mr-1"></i>Saved
+                        </span>
+                        <button onclick="toggleDarkMode()" class="bg-white/20 hover:bg-white/30 text-white p-2 rounded-lg transition" title="Toggle Dark Mode">
+                            <i class="fas fa-moon" id="darkModeIconApp"></i>
+                        </button>
+                        <button onclick="toggleDashboard()" class="bg-white/20 hover:bg-white/30 text-white px-3 py-2 rounded-lg transition">
+                            <i class="fas fa-chart-bar mr-1"></i><span class="hidden sm:inline">Dashboard</span>
+                        </button>
+                        <button onclick="logout()" class="bg-red-500/80 hover:bg-red-500 text-white px-3 py-2 rounded-lg transition">
+                            <i class="fas fa-sign-out-alt mr-1"></i><span class="hidden sm:inline">Logout</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <!-- Progress Bar -->
+        <div class="bg-white/20 h-2 no-print">
+            <div id="progressBar" class="progress-bar bg-green-500 h-full" style="width: 0%"></div>
+        </div>
+
+        <!-- Queue Status Bar -->
+        <div id="queueStatusBar" class="bg-blue-600 text-white py-2 px-4 text-center font-medium no-print" style="display: none;">
+            <i class="fas fa-sync fa-spin mr-2"></i>
+            <span id="queueStatusText">Processing submissions...</span>
+            <div class="w-full bg-blue-400 rounded-full h-2 mt-2">
+                <div id="queueProgressBar" class="bg-white h-2 rounded-full transition-all duration-300" style="width: 0%"></div>
+            </div>
+        </div>
+
+        <!-- Dashboard Panel -->
+        <div id="dashboardPanel" class="hidden container mx-auto px-4 py-6 no-print">
+            <div class="form-section rounded-2xl shadow-xl p-6 dark:text-white">
+                <div class="flex justify-between items-center mb-6">
+                    <h2 class="text-2xl font-bold text-gray-800 dark:text-white">
+                        <i class="fas fa-chart-line text-blue-600 mr-2"></i>Session Dashboard
+                    </h2>
+                    <button onclick="toggleDashboard()" class="text-gray-500 hover:text-gray-700 dark:text-gray-400">
+                        <i class="fas fa-times text-xl"></i>
+                    </button>
+                </div>
+                
+                <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-6">
+                    <div class="bg-gradient-to-br from-blue-500 to-blue-600 text-white p-4 rounded-xl">
+                        <div class="text-3xl font-bold" id="dashTotalDeliveries">0</div>
+                        <div class="text-blue-100 text-sm">Total Deliveries</div>
+                    </div>
+                    <div class="bg-gradient-to-br from-green-500 to-green-600 text-white p-4 rounded-xl">
+                        <div class="text-3xl font-bold" id="dashTotalCS">0</div>
+                        <div class="text-green-100 text-sm">CS Deliveries</div>
+                    </div>
+                    <div class="bg-gradient-to-br from-purple-500 to-purple-600 text-white p-4 rounded-xl">
+                        <div class="text-3xl font-bold" id="dashTotalSVD">0</div>
+                        <div class="text-purple-100 text-sm">SVD Deliveries</div>
+                    </div>
+                    <div class="bg-gradient-to-br from-red-500 to-red-600 text-white p-4 rounded-xl">
+                        <div class="text-3xl font-bold" id="dashTotalComplications">0</div>
+                        <div class="text-red-100 text-sm">Complications</div>
+                    </div>
+                </div>
+
+                <div class="bg-gray-50 dark:bg-gray-800 rounded-xl p-4 mb-6">
+                    <h3 class="font-bold text-gray-700 dark:text-gray-200 mb-3">Complications Breakdown</h3>
+                    <div class="grid grid-cols-3 md:grid-cols-5 gap-3 text-center text-sm">
+                        <div class="bg-white dark:bg-gray-700 p-2 rounded-lg">
+                            <div class="font-bold text-red-600" id="dashAnaemia">0</div>
+                            <div class="text-gray-500 dark:text-gray-400 text-xs">Anaemia</div>
+                        </div>
+                        <div class="bg-white dark:bg-gray-700 p-2 rounded-lg">
+                            <div class="font-bold text-red-600" id="dashPPH">0</div>
+                            <div class="text-gray-500 dark:text-gray-400 text-xs">PPH</div>
+                        </div>
+                        <div class="bg-white dark:bg-gray-700 p-2 rounded-lg">
+                            <div class="font-bold text-red-600" id="dashAPH">0</div>
+                            <div class="text-gray-500 dark:text-gray-400 text-xs">APH</div>
+                        </div>
+                        <div class="bg-white dark:bg-gray-700 p-2 rounded-lg">
+                            <div class="font-bold text-orange-600" id="dashProlonged">0</div>
+                            <div class="text-gray-500 dark:text-gray-400 text-xs">Prolonged</div>
+                        </div>
+                        <div class="bg-white dark:bg-gray-700 p-2 rounded-lg">
+                            <div class="font-bold text-orange-600" id="dashPreEclampsia">0</div>
+                            <div class="text-gray-500 dark:text-gray-400 text-xs">Pre-eclampsia</div>
+                        </div>
+                        <div class="bg-white dark:bg-gray-700 p-2 rounded-lg">
+                            <div class="font-bold text-orange-600" id="dashEclampsia">0</div>
+                            <div class="text-gray-500 dark:text-gray-400 text-xs">Eclampsia</div>
+                        </div>
+                        <div class="bg-white dark:bg-gray-700 p-2 rounded-lg">
+                            <div class="font-bold text-purple-600" id="dashRuptured">0</div>
+                            <div class="text-gray-500 dark:text-gray-400 text-xs">Ruptured</div>
+                        </div>
+                        <div class="bg-white dark:bg-gray-700 p-2 rounded-lg">
+                            <div class="font-bold text-gray-800 dark:text-gray-200" id="dashMaternalDeath">0</div>
+                            <div class="text-gray-500 dark:text-gray-400 text-xs">Mat. Death</div>
+                        </div>
+                        <div class="bg-white dark:bg-gray-700 p-2 rounded-lg">
+                            <div class="font-bold text-gray-800 dark:text-gray-200" id="dashPerinatalDeath">0</div>
+                            <div class="text-gray-500 dark:text-gray-400 text-xs">Peri. Death</div>
+                        </div>
+                        <div class="bg-white dark:bg-gray-700 p-2 rounded-lg">
+                            <div class="font-bold text-yellow-600" id="dashReferrals">0</div>
+                            <div class="text-gray-500 dark:text-gray-400 text-xs">Referrals</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="bg-gray-50 dark:bg-gray-800 rounded-xl p-4">
+                    <h3 class="font-bold text-gray-700 dark:text-gray-200 mb-3">Hospitals Reported This Session</h3>
+                    <div id="hospitalsList" class="flex flex-wrap gap-2">
+                        <span class="text-gray-500 dark:text-gray-400 text-sm">No submissions yet</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Mode Selector Tabs -->
+        <div class="container mx-auto px-4 pt-6 no-print">
+            <div class="max-w-6xl mx-auto">
+                <div class="flex gap-2 mb-4">
+                    <button onclick="switchMode('single')" id="singleModeBtn" 
+                            class="flex-1 sm:flex-none bg-white text-blue-600 px-6 py-3 rounded-t-xl font-bold shadow-lg transition">
+                        <i class="fas fa-user mr-2"></i>Single Entry
+                    </button>
+                    <button onclick="switchMode('batch')" id="batchModeBtn"
+                            class="flex-1 sm:flex-none bg-white/30 text-white px-6 py-3 rounded-t-xl font-bold hover:bg-white/50 transition">
+                        <i class="fas fa-users mr-2"></i>Batch Entry
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Setup Modal -->
+        <div id="setupModal" class="fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4 no-print" style="display: none;">
+            <div class="bg-white dark:bg-gray-800 rounded-2xl max-w-3xl w-full max-h-[90vh] overflow-y-auto p-6 relative">
+                <button onclick="closeModal()" class="absolute top-4 right-4 text-gray-400 hover:text-gray-600 text-xl">
+                    <i class="fas fa-times"></i>
+                </button>
+                <h2 class="text-2xl font-bold text-gray-800 dark:text-white mb-4"><i class="fas fa-cog text-blue-600 mr-2"></i>Google Sheets Setup</h2>
+                <div class="space-y-4 text-gray-700 dark:text-gray-300">
+                    <div class="bg-blue-50 dark:bg-blue-900/30 p-4 rounded-lg">
+                        <h3 class="font-bold text-blue-800 dark:text-blue-300 mb-2">Step 1: Create Google Sheet</h3>
+                        <p>Create a new Google Sheet with these headers in Row 1:</p>
+                        <code class="block bg-gray-800 text-green-400 p-3 rounded mt-2 text-xs overflow-x-auto">
+                            Timestamp | Week Start | Week End | Subcounty | Hospital Name | Reporter Name | CS Deliveries | SVD Deliveries | Anaemia | PPH | APH | Prolonged Labour | Pre-eclampsia | Eclampsia | Ruptured Uterus | Maternal Death | Perinatal Death | Referral In | Referral Out | Notes
+                        </code>
+                    </div>
+                    <div class="bg-green-50 dark:bg-green-900/30 p-4 rounded-lg">
+                        <h3 class="font-bold text-green-800 dark:text-green-300 mb-2">Step 2: Create Apps Script</h3>
+                        <p>Go to <strong>Extensions → Apps Script</strong> and paste this code:</p>
+                        <pre class="bg-gray-800 text-green-400 p-3 rounded mt-2 text-xs overflow-x-auto whitespace-pre-wrap">
+function doPost(e) {
+  return handleRequest(e);
+}
+
+function doGet(e) {
+  return handleRequest(e);
+}
+
+function handleRequest(e) {
+  try {
+    var sheet = SpreadsheetApp.getActiveSpreadsheet().getActiveSheet();
+    var lock = LockService.getScriptLock();
+    lock.tryLock(30000);
+    
+    var data = e.parameter || {};
+    
+    if (data.hospitalName) {
+      sheet.appendRow([
+        new Date(),
+        data.weekStart || '',
+        data.weekEnd || '',
+        data.subcounty || '',
+        data.hospitalName || '',
+        data.reporterName || '',
+        data.csDeliveries || 0,
+        data.svdDeliveries || 0,
+        data.anaemia || 0,
+        data.pph || 0,
+        data.aph || 0,
+        data.prolongedLabour || 0,
+        data.preEclampsia || 0,
+        data.eclampsia || 0,
+        data.rupturedUterus || 0,
+        data.maternalDeath || 0,
+        data.perinatalDeath || 0,
+        data.referralIn || 0,
+        data.referralOut || 0,
+        data.notes || ''
+      ]);
+      SpreadsheetApp.flush();
+    }
+    
+    lock.releaseLock();
+    return ContentService.createTextOutput(
+      JSON.stringify({status: "success"})
+    ).setMimeType(ContentService.MimeType.JSON);
+    
+  } catch(error) {
+    return ContentService.createTextOutput(
+      JSON.stringify({status: "error", message: error.toString()})
+    ).setMimeType(ContentService.MimeType.JSON);
+  }
+}
+                        </pre>
+                    </div>
+                    <div class="bg-yellow-50 dark:bg-yellow-900/30 p-4 rounded-lg">
+                        <h3 class="font-bold text-yellow-800 dark:text-yellow-300 mb-2">Step 3: Deploy</h3>
+                        <ol class="list-decimal ml-5 space-y-1">
+                            <li>Click <strong>Deploy → New deployment</strong></li>
+                            <li>Select <strong>Web app</strong></li>
+                            <li>Execute as: <strong>Me</strong></li>
+                            <li>Who has access: <strong>Anyone</strong></li>
+                            <li>Click <strong>Deploy</strong></li>
+                            <li>Copy the Web App URL</li>
+                        </ol>
+                    </div>
+                    <div class="bg-purple-50 dark:bg-purple-900/30 p-4 rounded-lg">
+                        <h3 class="font-bold text-purple-800 dark:text-purple-300 mb-2">Step 4: Enter URL</h3>
+                        <input type="text" id="googleScriptUrl" placeholder="Paste your Google Apps Script URL here..." 
+                               class="w-full p-3 border-2 border-purple-300 rounded-lg focus:border-purple-500 outline-none dark:bg-gray-700 dark:border-gray-600 dark:text-white">
+                        <button onclick="saveScriptUrl(); closeModal();" class="mt-3 bg-purple-600 text-white px-6 py-2 rounded-lg hover:bg-purple-700 transition">
+                            <i class="fas fa-save mr-2"></i>Save URL
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Confirmation Modal -->
+        <div id="confirmModal" class="fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4 no-print" style="display: none;">
+            <div class="bg-white dark:bg-gray-800 rounded-2xl max-w-lg w-full p-6">
+                <h2 class="text-xl font-bold text-gray-800 dark:text-white mb-4">
+                    <i class="fas fa-clipboard-check text-blue-600 mr-2"></i>Confirm Submission
+                </h2>
+                <div id="confirmContent" class="space-y-3 text-gray-700 dark:text-gray-300 mb-6"></div>
+                <div class="flex gap-3">
+                    <button onclick="confirmSubmit()" class="flex-1 bg-green-600 text-white py-3 rounded-lg font-bold hover:bg-green-700 transition">
+                        <i class="fas fa-check mr-2"></i>Confirm
+                    </button>
+                    <button onclick="closeConfirmModal()" class="flex-1 bg-gray-200 dark:bg-gray-700 text-gray-700 dark:text-gray-300 py-3 rounded-lg font-bold hover:bg-gray-300 dark:hover:bg-gray-600 transition">
+                        <i class="fas fa-edit mr-2"></i>Edit
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Batch Confirm Modal -->
+        <div id="batchConfirmModal" class="fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4 no-print" style="display: none;">
+            <div class="bg-white dark:bg-gray-800 rounded-2xl max-w-2xl w-full p-6 max-h-[90vh] overflow-y-auto">
+                <h2 class="text-xl font-bold text-gray-800 dark:text-white mb-4">
+                    <i class="fas fa-list-check text-blue-600 mr-2"></i>Confirm Batch Submission
+                </h2>
+                <div id="batchConfirmContent" class="space-y-3 text-gray-700 dark:text-gray-300 mb-6"></div>
+                <div class="flex gap-3">
+                    <button onclick="confirmBatchSubmit()" class="flex-1 bg-green-600 text-white py-3 rounded-lg font-bold hover:bg-green-700 transition">
+                        <i class="fas fa-paper-plane mr-2"></i>Submit All (<span id="batchCount">0</span>)
+                    </button>
+                    <button onclick="closeBatchConfirmModal()" class="flex-1 bg-gray-200 dark:bg-gray-700 text-gray-700 dark:text-gray-300 py-3 rounded-lg font-bold">
+                        <i class="fas fa-edit mr-2"></i>Edit
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Death Alert Modal -->
+        <div id="deathAlertModal" class="fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4 no-print" style="display: none;">
+            <div class="bg-white dark:bg-gray-800 rounded-2xl max-w-md w-full p-6 border-4 border-red-500">
+                <div class="text-center">
+                    <div class="w-16 h-16 bg-red-100 dark:bg-red-900/30 rounded-full flex items-center justify-center mx-auto mb-4">
+                        <i class="fas fa-exclamation-triangle text-red-600 text-3xl"></i>
+                    </div>
+                    <h2 class="text-xl font-bold text-red-600 mb-2">Death Reported</h2>
+                    <p class="text-gray-600 dark:text-gray-400 mb-4" id="deathAlertText"></p>
+                    <button onclick="closeDeathAlert()" class="bg-red-600 text-white px-8 py-3 rounded-lg font-bold hover:bg-red-700 transition">
+                        I Understand
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Main Content -->
+        <main class="container mx-auto px-4 pb-8">
+            <div class="max-w-6xl mx-auto">
+                <!-- Action Buttons -->
+                <div class="flex flex-wrap justify-between items-center mb-4 gap-2 no-print">
+                    <div class="flex gap-2">
+                        <button onclick="openModal()" class="bg-white/20 hover:bg-white/30 text-white px-4 py-2 rounded-lg transition text-sm">
+                            <i class="fas fa-cog mr-2"></i>Setup
+                        </button>
+                        <button onclick="showPendingData()" class="bg-yellow-500/80 hover:bg-yellow-500 text-white px-4 py-2 rounded-lg transition text-sm" id="pendingBtn" style="display:none;">
+                            <i class="fas fa-cloud-upload-alt mr-2"></i>Pending: <span id="pendingCount">0</span>
+                        </button>
+                    </div>
+                    <div class="flex gap-2">
+                        <button onclick="printReport()" class="bg-white/20 hover:bg-white/30 text-white px-4 py-2 rounded-lg transition text-sm">
+                            <i class="fas fa-print mr-2"></i>Print
+                        </button>
+                        <button onclick="shareViaWhatsApp()" class="bg-green-600 hover:bg-green-700 text-white px-4 py-2 rounded-lg transition text-sm">
+                            <i class="fab fa-whatsapp mr-2"></i>Share
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Single Entry Form -->
+                <div id="singleEntryMode">
+                    <form id="maternalForm" class="form-section rounded-2xl shadow-2xl overflow-hidden">
+                        <div class="bg-gradient-to-r from-blue-600 to-blue-800 p-6 text-white">
+                            <div class="flex justify-between items-start">
+                                <div>
+                                    <h2 class="text-xl font-bold"><i class="fas fa-clipboard-list mr-2"></i>Single Hospital Entry</h2>
+                                    <p class="text-blue-200 text-sm mt-1">Complete all fields for accurate weekly reporting</p>
+                                </div>
+                                <div class="text-right">
+                                    <div class="text-blue-200 text-xs">Completion</div>
+                                    <div class="text-2xl font-bold" id="completionPercent">0%</div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="p-6 space-y-6">
+                            <!-- Basic Information -->
+                            <section>
+                                <h3 class="text-lg font-bold text-gray-800 dark:text-white mb-4 flex items-center">
+                                    <span class="bg-blue-100 dark:bg-blue-900 text-blue-600 dark:text-blue-300 w-8 h-8 rounded-full flex items-center justify-center mr-3 text-sm">1</span>
+                                    Basic Information
+                                </h3>
+                                <div class="grid md:grid-cols-2 gap-4">
+                                    <div>
+                                        <label class="block text-gray-700 dark:text-gray-300 font-medium mb-2">
+                                            <i class="fas fa-calendar-week text-blue-500 mr-2"></i>Week Start Date *
+                                        </label>
+                                        <input type="date" id="weekStart" required
+                                               class="input-field w-full p-3 border-2 border-gray-200 dark:border-gray-600 rounded-lg focus:border-blue-500 outline-none transition dark:bg-gray-700 dark:text-white">
+                                    </div>
+                                    <div>
+                                        <label class="block text-gray-700 dark:text-gray-300 font-medium mb-2">
+                                            <i class="fas fa-calendar-check text-blue-500 mr-2"></i>Week End Date *
+                                        </label>
+                                        <input type="date" id="weekEnd" required
+                                               class="input-field w-full p-3 border-2 border-gray-200 dark:border-gray-600 rounded-lg focus:border-blue-500 outline-none transition dark:bg-gray-700 dark:text-white">
+                                    </div>
+                                    <div>
+                                        <label class="block text-gray-700 dark:text-gray-300 font-medium mb-2">
+                                            <i class="fas fa-hospital text-blue-500 mr-2"></i>Hospital/Facility Name *
+                                        </label>
+                                        <select id="hospitalName" required onchange="handleHospitalChange()"
+                                               class="input-field w-full p-3 border-2 border-gray-200 dark:border-gray-600 rounded-lg focus:border-blue-500 outline-none transition dark:bg-gray-700 dark:text-white">
+                                            <option value="">-- Select Hospital --</option>
+                                            <option value="custom">+ Add New Hospital</option>
+                                        </select>
+                                        <input type="text" id="customHospital" placeholder="Enter hospital name" 
+                                               class="input-field w-full p-3 border-2 border-gray-200 dark:border-gray-600 rounded-lg focus:border-blue-500 outline-none transition mt-2 hidden dark:bg-gray-700 dark:text-white">
+                                    </div>
+                                    <div>
+                                        <label class="block text-gray-700 dark:text-gray-300 font-medium mb-2">
+                                            <i class="fas fa-user-nurse text-blue-500 mr-2"></i>Reporter Name *
+                                        </label>
+                                        <input type="text" id="reporterName" required placeholder="Your full name"
+                                               class="input-field w-full p-3 border-2 border-gray-200 dark:border-gray-600 rounded-lg focus:border-blue-500 outline-none transition dark:bg-gray-700 dark:text-white">
+                                    </div>
+                                </div>
+                            </section>
+
+                            <hr class="border-gray-200 dark:border-gray-700">
+
+                            <!-- Deliveries Section -->
+                            <section>
+                                <h3 class="text-lg font-bold text-gray-800 dark:text-white mb-4 flex items-center">
+                                    <span class="bg-green-100 dark:bg-green-900 text-green-600 dark:text-green-300 w-8 h-8 rounded-full flex items-center justify-center mr-3 text-sm">2</span>
+                                    Deliveries
+                                </h3>
+                                <div class="grid md:grid-cols-2 gap-4">
+                                    <div class="bg-green-50 dark:bg-green-900/30 p-4 rounded-xl">
+                                        <label class="block text-gray-700 dark:text-gray-300 font-medium mb-2">
+                                            <i class="fas fa-procedures text-green-600 mr-2"></i>Cesarean Section (CS)
+                                        </label>
+                                        <input type="number" id="csDeliveries" min="0" value="0"
+                                               class="input-field w-full p-3 border-2 border-green-200 dark:border-green-700 rounded-lg focus:border-green-500 outline-none transition text-center text-xl font-bold dark:bg-gray-700 dark:text-white">
+                                    </div>
+                                    <div class="bg-green-50 dark:bg-green-900/30 p-4 rounded-xl">
+                                        <label class="block text-gray-700 dark:text-gray-300 font-medium mb-2">
+                                            <i class="fas fa-baby text-green-600 mr-2"></i>Spontaneous Vaginal Delivery (SVD)
+                                        </label>
+                                        <input type="number" id="svdDeliveries" min="0" value="0"
+                                               class="input-field w-full p-3 border-2 border-green-200 dark:border-green-700 rounded-lg focus:border-green-500 outline-none transition text-center text-xl font-bold dark:bg-gray-700 dark:text-white">
+                                    </div>
+                                </div>
+                                <div class="mt-4 bg-blue-50 dark:bg-blue-900/30 p-4 rounded-xl flex justify-between items-center">
+                                    <p class="text-blue-800 dark:text-blue-300 font-medium"><i class="fas fa-calculator mr-2"></i>Total Deliveries:</p>
+                                    <span id="totalDeliveries" class="text-3xl font-bold text-blue-600 dark:text-blue-400">0</span>
+                                </div>
+                            </section>
+
+                            <hr class="border-gray-200 dark:border-gray-700">
+
+                            <!-- Complications Section -->
+                            <section>
+                                <h3 class="text-lg font-bold text-gray-800 dark:text-white mb-4 flex items-center">
+                                    <span class="bg-red-100 dark:bg-red-900 text-red-600 dark:text-red-300 w-8 h-8 rounded-full flex items-center justify-center mr-3 text-sm">3</span>
+                                    Complications
+                                </h3>
+                                <div class="grid md:grid-cols-3 sm:grid-cols-2 gap-4">
+                                    <div class="bg-red-50 dark:bg-red-900/30 p-4 rounded-xl">
+                                        <label class="block text-gray-700 dark:text-gray-300 font-medium mb-2 text-sm">
+                                            <i class="fas fa-tint text-red-500 mr-1"></i>Anaemia
+                                        </label>
+                                        <input type="number" id="anaemia" min="0" value="0"
+                                               class="input-field w-full p-3 border-2 border-red-200 dark:border-red-700 rounded-lg focus:border-red-500 outline-none transition text-center text-lg font-bold dark:bg-gray-700 dark:text-white">
+                                    </div>
+                                    <div class="bg-red-50 dark:bg-red-900/30 p-4 rounded-xl">
+                                        <label class="block text-gray-700 dark:text-gray-300 font-medium mb-2 text-sm">
+                                            <i class="fas fa-heartbeat text-red-500 mr-1"></i>PPH
+                                        </label>
+                                        <input type="number" id="pph" min="0" value="0"
+                                               class="input-field w-full p-3 border-2 border-red-200 dark:border-red-700 rounded-lg focus:border-red-500 outline-none transition text-center text-lg font-bold dark:bg-gray-700 dark:text-white">
+                                    </div>
+                                    <div class="bg-red-50 dark:bg-red-900/30 p-4 rounded-xl">
+                                        <label class="block text-gray-700 dark:text-gray-300 font-medium mb-2 text-sm">
+                                            <i class="fas fa-heartbeat text-red-500 mr-1"></i>APH
+                                        </label>
+                                        <input type="number" id="aph" min="0" value="0"
+                                               class="input-field w-full p-3 border-2 border-red-200 dark:border-red-700 rounded-lg focus:border-red-500 outline-none transition text-center text-lg font-bold dark:bg-gray-700 dark:text-white">
+                                    </div>
+                                    <div class="bg-orange-50 dark:bg-orange-900/30 p-4 rounded-xl">
+                                        <label class="block text-gray-700 dark:text-gray-300 font-medium mb-2 text-sm">
+                                            <i class="fas fa-clock text-orange-500 mr-1"></i>Prolonged Labour
+                                        </label>
+                                        <input type="number" id="prolongedLabour" min="0" value="0"
+                                               class="input-field w-full p-3 border-2 border-orange-200 dark:border-orange-700 rounded-lg focus:border-orange-500 outline-none transition text-center text-lg font-bold dark:bg-gray-700 dark:text-white">
+                                    </div>
+                                    <div class="bg-orange-50 dark:bg-orange-900/30 p-4 rounded-xl">
+                                        <label class="block text-gray-700 dark:text-gray-300 font-medium mb-2 text-sm">
+                                            <i class="fas fa-exclamation-triangle text-orange-500 mr-1"></i>Pre-eclampsia
+                                        </label>
+                                        <input type="number" id="preEclampsia" min="0" value="0"
+                                               class="input-field w-full p-3 border-2 border-orange-200 dark:border-orange-700 rounded-lg focus:border-orange-500 outline-none transition text-center text-lg font-bold dark:bg-gray-700 dark:text-white">
+                                    </div>
+                                    <div class="bg-orange-50 dark:bg-orange-900/30 p-4 rounded-xl">
+                                        <label class="block text-gray-700 dark:text-gray-300 font-medium mb-2 text-sm">
+                                            <i class="fas fa-bolt text-orange-500 mr-1"></i>Eclampsia
+                                        </label>
+                                        <input type="number" id="eclampsia" min="0" value="0"
+                                               class="input-field w-full p-3 border-2 border-orange-200 dark:border-orange-700 rounded-lg focus:border-orange-500 outline-none transition text-center text-lg font-bold dark:bg-gray-700 dark:text-white">
+                                    </div>
+                                    <div class="bg-purple-50 dark:bg-purple-900/30 p-4 rounded-xl">
+                                        <label class="block text-gray-700 dark:text-gray-300 font-medium mb-2 text-sm">
+                                            <i class="fas fa-exclamation-circle text-purple-500 mr-1"></i>Ruptured Uterus
+                                        </label>
+                                        <input type="number" id="rupturedUterus" min="0" value="0"
+                                               class="input-field w-full p-3 border-2 border-purple-200 dark:border-purple-700 rounded-lg focus:border-purple-500 outline-none transition text-center text-lg font-bold dark:bg-gray-700 dark:text-white">
+                                    </div>
+                                    <div class="bg-gray-800 p-4 rounded-xl">
+                                        <label class="block text-white font-medium mb-2 text-sm">
+                                            <i class="fas fa-heart-broken text-red-400 mr-1"></i>Maternal Death
+                                        </label>
+                                        <input type="number" id="maternalDeath" min="0" value="0" onchange="checkDeathAlert()"
+                                               class="input-field w-full p-3 border-2 border-gray-600 rounded-lg focus:border-red-500 outline-none transition text-center text-lg font-bold bg-gray-700 text-white">
+                                    </div>
+                                    <div class="bg-gray-800 p-4 rounded-xl">
+                                        <label class="block text-white font-medium mb-2 text-sm">
+                                            <i class="fas fa-baby text-red-400 mr-1"></i>Perinatal Death
+                                        </label>
+                                        <input type="number" id="perinatalDeath" min="0" value="0" onchange="checkDeathAlert()"
+                                               class="input-field w-full p-3 border-2 border-gray-600 rounded-lg focus:border-red-500 outline-none transition text-center text-lg font-bold bg-gray-700 text-white">
+                                    </div>
+                                </div>
+                                <div class="mt-4 bg-red-50 dark:bg-red-900/30 p-4 rounded-xl flex justify-between items-center">
+                                    <p class="text-red-800 dark:text-red-300 font-medium"><i class="fas fa-exclamation-circle mr-2"></i>Total Complications:</p>
+                                    <span id="totalComplications" class="text-3xl font-bold text-red-600 dark:text-red-400">0</span>
+                                </div>
+                            </section>
+
+                            <hr class="border-gray-200 dark:border-gray-700">
+
+                            <!-- Referrals Section -->
+                            <section>
+                                <h3 class="text-lg font-bold text-gray-800 dark:text-white mb-4 flex items-center">
+                                    <span class="bg-yellow-100 dark:bg-yellow-900 text-yellow-600 dark:text-yellow-300 w-8 h-8 rounded-full flex items-center justify-center mr-3 text-sm">4</span>
+                                    Referrals
+                                </h3>
+                                <div class="grid md:grid-cols-2 gap-4">
+                                    <div class="bg-yellow-50 dark:bg-yellow-900/30 p-4 rounded-xl">
+                                        <label class="block text-gray-700 dark:text-gray-300 font-medium mb-2">
+                                            <i class="fas fa-arrow-circle-down text-yellow-600 mr-2"></i>Referral IN (to subcounty)
+                                        </label>
+                                        <input type="number" id="referralIn" min="0" value="0"
+                                               class="input-field w-full p-3 border-2 border-yellow-200 dark:border-yellow-700 rounded-lg focus:border-yellow-500 outline-none transition text-center text-xl font-bold dark:bg-gray-700 dark:text-white">
+                                    </div>
+                                    <div class="bg-yellow-50 dark:bg-yellow-900/30 p-4 rounded-xl">
+                                        <label class="block text-gray-700 dark:text-gray-300 font-medium mb-2">
+                                            <i class="fas fa-arrow-circle-up text-yellow-600 mr-2"></i>Referral OUT (from subcounty)
+                                        </label>
+                                        <input type="number" id="referralOut" min="0" value="0"
+                                               class="input-field w-full p-3 border-2 border-yellow-200 dark:border-yellow-700 rounded-lg focus:border-yellow-500 outline-none transition text-center text-xl font-bold dark:bg-gray-700 dark:text-white">
+                                    </div>
+                                </div>
+                            </section>
+
+                            <hr class="border-gray-200 dark:border-gray-700">
+
+                            <!-- Notes Section -->
+                            <section>
+                                <h3 class="text-lg font-bold text-gray-800 dark:text-white mb-4 flex items-center">
+                                    <span class="bg-gray-100 dark:bg-gray-700 text-gray-600 dark:text-gray-300 w-8 h-8 rounded-full flex items-center justify-center mr-3 text-sm">5</span>
+                                    Additional Notes
+                                </h3>
+                                <textarea id="notes" rows="3" placeholder="Any additional comments or observations..."
+                                          class="input-field w-full p-3 border-2 border-gray-200 dark:border-gray-600 rounded-lg focus:border-blue-500 outline-none transition dark:bg-gray-700 dark:text-white"></textarea>
+                            </section>
+
+                            <!-- Submit Section -->
+                            <div class="flex flex-col sm:flex-row gap-4 pt-4 no-print">
+                                <button type="submit" id="submitBtn"
+                                        class="flex-1 bg-gradient-to-r from-blue-600 to-blue-700 hover:from-blue-700 hover:to-blue-800 text-white py-4 px-6 rounded-xl font-bold text-lg transition transform hover:scale-[1.02] shadow-lg">
+                                    <i class="fas fa-paper-plane mr-2"></i>Review & Submit
+                                </button>
+                                <button type="button" onclick="resetForm()"
+                                        class="sm:w-auto bg-gray-200 dark:bg-gray-700 hover:bg-gray-300 dark:hover:bg-gray-600 text-gray-700 dark:text-gray-300 py-4 px-6 rounded-xl font-bold transition">
+                                    <i class="fas fa-redo mr-2"></i>Reset
+                                </button>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+
+                <!-- Batch Entry Mode -->
+                <div id="batchEntryMode" class="hidden">
+                    <div class="form-section rounded-2xl shadow-2xl overflow-hidden">
+                        <div class="bg-gradient-to-r from-purple-600 to-purple-800 p-6 text-white">
+                            <div class="flex justify-between items-start">
+                                <div>
+                                    <h2 class="text-xl font-bold"><i class="fas fa-table mr-2"></i>Batch Entry - Multiple Hospitals</h2>
+                                    <p class="text-purple-200 text-sm mt-1">Enter data for up to 50 hospitals at once</p>
+                                </div>
+                                <div class="text-right">
+                                    <div class="text-purple-200 text-xs">Rows with data</div>
+                                    <div class="text-2xl font-bold" id="batchRowCount">0</div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="p-6">
+                            <div class="grid md:grid-cols-3 gap-4 mb-6">
+                                <div>
+                                    <label class="block text-gray-700 dark:text-gray-300 font-medium mb-2">
+                                        <i class="fas fa-calendar-week text-purple-500 mr-2"></i>Week Start *
+                                    </label>
+                                    <input type="date" id="batchWeekStart" required
+                                           class="input-field w-full p-3 border-2 border-gray-200 dark:border-gray-600 rounded-lg focus:border-purple-500 outline-none transition dark:bg-gray-700 dark:text-white">
+                                </div>
+                                <div>
+                                    <label class="block text-gray-700 dark:text-gray-300 font-medium mb-2">
+                                        <i class="fas fa-calendar-check text-purple-500 mr-2"></i>Week End *
+                                    </label>
+                                    <input type="date" id="batchWeekEnd" required
+                                           class="input-field w-full p-3 border-2 border-gray-200 dark:border-gray-600 rounded-lg focus:border-purple-500 outline-none transition dark:bg-gray-700 dark:text-white">
+                                </div>
+                                <div>
+                                    <label class="block text-gray-700 dark:text-gray-300 font-medium mb-2">
+                                        <i class="fas fa-user-nurse text-purple-500 mr-2"></i>Reporter Name *
+                                    </label>
+                                    <input type="text" id="batchReporterName" required placeholder="Your full name"
+                                           class="input-field w-full p-3 border-2 border-gray-200 dark:border-gray-600 rounded-lg focus:border-purple-500 outline-none transition dark:bg-gray-700 dark:text-white">
+                                </div>
+                            </div>
+
+                            <div class="overflow-x-auto">
+                                <table class="batch-table w-full border-collapse">
+                                    <thead>
+                                        <tr class="bg-purple-100 dark:bg-purple-900/50">
+                                            <th class="p-2 text-left text-purple-800 dark:text-purple-200 sticky left-0 bg-purple-100 dark:bg-purple-900/50 min-w-[150px]">Hospital</th>
+                                            <th class="p-2 text-center text-purple-800 dark:text-purple-200">CS</th>
+                                            <th class="p-2 text-center text-purple-800 dark:text-purple-200">SVD</th>
+                                            <th class="p-2 text-center text-purple-800 dark:text-purple-200">Anaemia</th>
+                                            <th class="p-2 text-center text-purple-800 dark:text-purple-200">PPH</th>
+                                            <th class="p-2 text-center text-purple-800 dark:text-purple-200">APH</th>
+                                            <th class="p-2 text-center text-purple-800 dark:text-purple-200">Prolonged</th>
+                                            <th class="p-2 text-center text-purple-800 dark:text-purple-200">Pre-Ecl</th>
+                                            <th class="p-2 text-center text-purple-800 dark:text-purple-200">Eclampsia</th>
+                                            <th class="p-2 text-center text-purple-800 dark:text-purple-200">Ruptured</th>
+                                            <th class="p-2 text-center text-purple-800 dark:text-purple-200">Mat Death</th>
+                                            <th class="p-2 text-center text-purple-800 dark:text-purple-200">Peri Death</th>
+                                            <th class="p-2 text-center text-purple-800 dark:text-purple-200">Ref In</th>
+                                            <th class="p-2 text-center text-purple-800 dark:text-purple-200">Ref Out</th>
+                                            <th class="p-2 text-center text-purple-800 dark:text-purple-200 min-w-[100px]">Notes</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="batchTableBody" class="dark:text-gray-300"></tbody>
+                                    <tfoot>
+                                        <tr class="bg-gray-100 dark:bg-gray-700 font-bold">
+                                            <td class="p-2 text-gray-800 dark:text-white sticky left-0 bg-gray-100 dark:bg-gray-700">TOTALS</td>
+                                            <td class="p-2 text-center text-green-600" id="batchTotalCS">0</td>
+                                            <td class="p-2 text-center text-green-600" id="batchTotalSVD">0</td>
+                                            <td class="p-2 text-center text-red-600" id="batchTotalAnaemia">0</td>
+                                            <td class="p-2 text-center text-red-600" id="batchTotalPPH">0</td>
+                                            <td class="p-2 text-center text-red-600" id="batchTotalAPH">0</td>
+                                            <td class="p-2 text-center text-orange-600" id="batchTotalProlonged">0</td>
+                                            <td class="p-2 text-center text-orange-600" id="batchTotalPreEcl">0</td>
+                                            <td class="p-2 text-center text-orange-600" id="batchTotalEclampsia">0</td>
+                                            <td class="p-2 text-center text-purple-600" id="batchTotalRuptured">0</td>
+                                            <td class="p-2 text-center text-gray-800 dark:text-white" id="batchTotalMatDeath">0</td>
+                                            <td class="p-2 text-center text-gray-800 dark:text-white" id="batchTotalPeriDeath">0</td>
+                                            <td class="p-2 text-center text-yellow-600" id="batchTotalRefIn">0</td>
+                                            <td class="p-2 text-center text-yellow-600" id="batchTotalRefOut">0</td>
+                                            <td class="p-2"></td>
+                                        </tr>
+                                    </tfoot>
+                                </table>
+                            </div>
+
+                            <div class="flex flex-wrap gap-3 mt-6">
+                                <button onclick="addBatchRows(5)" class="bg-purple-100 dark:bg-purple-900/50 text-purple-700 dark:text-purple-300 px-4 py-2 rounded-lg hover:bg-purple-200 dark:hover:bg-purple-900 transition">
+                                    <i class="fas fa-plus mr-2"></i>Add 5 Rows
+                                </button>
+                                <button onclick="addBatchRows(10)" class="bg-purple-100 dark:bg-purple-900/50 text-purple-700 dark:text-purple-300 px-4 py-2 rounded-lg hover:bg-purple-200 dark:hover:bg-purple-900 transition">
+                                    <i class="fas fa-plus mr-2"></i>Add 10 Rows
+                                </button>
+                                <button onclick="clearBatchData()" class="bg-red-100 dark:bg-red-900/50 text-red-700 dark:text-red-300 px-4 py-2 rounded-lg hover:bg-red-200 dark:hover:bg-red-900 transition">
+                                    <i class="fas fa-trash mr-2"></i>Clear All
+                                </button>
+                                <button onclick="importHospitals()" class="bg-blue-100 dark:bg-blue-900/50 text-blue-700 dark:text-blue-300 px-4 py-2 rounded-lg hover:bg-blue-200 dark:hover:bg-blue-900 transition">
+                                    <i class="fas fa-file-import mr-2"></i>Import Hospitals
+                                </button>
+                            </div>
+
+                            <div class="mt-6 pt-6 border-t border-gray-200 dark:border-gray-700">
+                                <button onclick="reviewBatchSubmit()" 
+                                        class="w-full bg-gradient-to-r from-purple-600 to-purple-700 hover:from-purple-700 hover:to-purple-800 text-white py-4 px-6 rounded-xl font-bold text-lg transition transform hover:scale-[1.02] shadow-lg">
+                                    <i class="fas fa-paper-plane mr-2"></i>Review & Submit All Data
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Status Message -->
+                <div id="statusMessage" class="hidden mt-6 p-4 rounded-xl text-center font-medium no-print"></div>
+
+                <!-- Recent Submissions -->
+                <div id="recentSubmissions" class="mt-8 form-section rounded-2xl shadow-xl p-6 hidden no-print">
+                    <h3 class="text-xl font-bold text-gray-800 dark:text-white mb-4"><i class="fas fa-history text-blue-600 mr-2"></i>Recent Submissions</h3>
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-sm">
+                            <thead class="bg-gray-100 dark:bg-gray-700">
+                                <tr>
+                                    <th class="p-3 text-left dark:text-white">Time</th>
+                                    <th class="p-3 text-left dark:text-white">Hospital</th>
+                                    <th class="p-3 text-center dark:text-white">CS</th>
+                                    <th class="p-3 text-center dark:text-white">SVD</th>
+                                    <th class="p-3 text-center dark:text-white">Comp.</th>
+                                    <th class="p-3 text-center dark:text-white">Status</th>
+                                </tr>
+                            </thead>
+                            <tbody id="submissionsTable" class="dark:text-gray-300"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </main>
+
+        <!-- App Footer -->
+        <footer class="bg-white/10 backdrop-blur-sm py-4 mt-8 no-print">
+            <div class="container mx-auto px-4 text-center text-blue-200 text-sm">
+                <p><i class="fas fa-shield-alt mr-2"></i>MaternalCarePro | Professional Health Data Management</p>
+                <p class="mt-1 text-xs opacity-75">Version 4.0 | &copy; 2024 All rights reserved</p>
+            </div>
+        </footer>
+    </div>
+
+    <script>
+        // ========== Configuration ==========
+        const CONFIG = {
+            SUBMISSION_DELAY: 1000,
+            AUTOSAVE_INTERVAL: 30000,
+            MAX_BATCH_SIZE: 50,
+            MAX_RETRY_ATTEMPTS: 3
+        };
+
+        // ========== State ==========
+        let sessionData = {
+            submissions: [],
+            hospitals: new Set(),
+            subcounty: '',
+            totals: { deliveries: 0, cs: 0, svd: 0, complications: 0, anaemia: 0, pph: 0, aph: 0, prolonged: 0, preEclampsia: 0, eclampsia: 0, ruptured: 0, maternalDeath: 0, perinatalDeath: 0, referrals: 0 }
+        };
+
+        let pendingSubmissions = JSON.parse(localStorage.getItem('pendingSubmissions') || '[]');
+        let submissionQueue = [];
+        let isProcessingQueue = false;
+        let currentMode = 'single';
+        let batchRowCount = 0;
+        let isLoggedIn = false;
+
+        // ========== Landing Page Functions ==========
+        function showLoginModal() {
+            document.getElementById('loginModal').style.display = 'flex';
+        }
+
+        function closeLoginModal() {
+            document.getElementById('loginModal').style.display = 'none';
+        }
+
+        function showContactModal() {
+            document.getElementById('contactModal').style.display = 'flex';
+        }
+
+        function closeContactModal() {
+            document.getElementById('contactModal').style.display = 'none';
+        }
+
+        function handleLogin(e) {
+            e.preventDefault();
+            const subcounty = document.getElementById('loginSubcounty').value;
+            const password = document.getElementById('loginPassword').value;
+            
+            // Simple demo login - in production, validate against server
+            if (subcounty && password) {
+                sessionData.subcounty = subcounty;
+                localStorage.setItem('subcounty', subcounty);
+                localStorage.setItem('isLoggedIn', 'true');
+                isLoggedIn = true;
+                
+                closeLoginModal();
+                showMainApp();
+            }
+        }
+
+        function startDemo() {
+            sessionData.subcounty = 'DEMO-SUBCOUNTY';
+            localStorage.setItem('subcounty', 'DEMO-SUBCOUNTY');
+            isLoggedIn = true;
+            showMainApp();
+        }
+
+        function showMainApp() {
+            document.getElementById('landingPage').style.display = 'none';
+            document.getElementById('mainApp').style.display = 'block';
+            document.getElementById('mainApp').className = 'min-h-screen gradient-bg transition-colors duration-300';
+            document.getElementById('subcountyName').textContent = sessionData.subcounty + ' - Weekly Report';
+            initializeApp();
+        }
+
+        function logout() {
+            localStorage.removeItem('isLoggedIn');
+            localStorage.removeItem('subcounty');
+            isLoggedIn = false;
+            document.getElementById('mainApp').style.display = 'none';
+            document.getElementById('landingPage').style.display = 'block';
+        }
+
+        function submitContactForm(e) {
+            e.preventDefault();
+            alert('Thank you! We will contact you within 24 hours.');
+            e.target.reset();
+        }
+
+        function submitDemoRequest(e) {
+            e.preventDefault();
+            alert('Demo request submitted! We will call you shortly.');
+            closeContactModal();
+            e.target.reset();
+        }
+
+        // ========== App Initialization ==========
+        function initializeApp() {
+            setDefaultDates();
+            loadSavedData();
+            loadHospitals();
+            updatePendingCount();
+            initializeBatchTable();
+            setupAutosave();
+            
+            updateOnlineStatus();
+            window.addEventListener('online', updateOnlineStatus);
+            window.addEventListener('offline', updateOnlineStatus);
+            
+            document.querySelectorAll('#singleEntryMode input[type="number"]').forEach(input => {
+                input.addEventListener('input', updateAllTotals);
+            });
+            
+            document.querySelectorAll('input, select, textarea').forEach(el => {
+                el.addEventListener('input', updateProgress);
+            });
+            
+            updateProgress();
+        }
+
+        // Check if already logged in
+        document.addEventListener('DOMContentLoaded', function() {
+            if (localStorage.getItem('darkMode') === 'true') {
+                document.documentElement.classList.add('dark');
+                document.getElementById('darkModeIcon').className = 'fas fa-sun';
+            }
+            
+            if (localStorage.getItem('isLoggedIn') === 'true') {
+                sessionData.subcounty = localStorage.getItem('subcounty') || 'SUBCOUNTY';
+                isLoggedIn = true;
+                showMainApp();
+            }
+        });
+
+        // ========== Mode Switching ==========
+        function switchMode(mode) {
+            currentMode = mode;
+            if (mode === 'single') {
+                document.getElementById('singleEntryMode').classList.remove('hidden');
+                document.getElementById('batchEntryMode').classList.add('hidden');
+                document.getElementById('singleModeBtn').className = 'flex-1 sm:flex-none bg-white text-blue-600 px-6 py-3 rounded-t-xl font-bold shadow-lg transition';
+                document.getElementById('batchModeBtn').className = 'flex-1 sm:flex-none bg-white/30 text-white px-6 py-3 rounded-t-xl font-bold hover:bg-white/50 transition';
+            } else {
+                document.getElementById('singleEntryMode').classList.add('hidden');
+                document.getElementById('batchEntryMode').classList.remove('hidden');
+                document.getElementById('batchModeBtn').className = 'flex-1 sm:flex-none bg-white text-purple-600 px-6 py-3 rounded-t-xl font-bold shadow-lg transition';
+                document.getElementById('singleModeBtn').className = 'flex-1 sm:flex-none bg-white/30 text-white px-6 py-3 rounded-t-xl font-bold hover:bg-white/50 transition';
+                document.getElementById('batchWeekStart').value = document.getElementById('weekStart').value;
+                document.getElementById('batchWeekEnd').value = document.getElementById('weekEnd').value;
+                document.getElementById('batchReporterName').value = document.getElementById('reporterName').value;
+            }
+        }
+
+        // ========== Batch Functions ==========
+        function initializeBatchTable() { addBatchRows(10); }
+
+        function addBatchRows(count) {
+            const tbody = document.getElementById('batchTableBody');
+            const hospitals = JSON.parse(localStorage.getItem('hospitals') || '[]');
+            
+            for (let i = 0; i < count; i++) {
+                const rowIndex = batchRowCount++;
+                const row = document.createElement('tr');
+                row.className = 'border-b border-gray-200 dark:border-gray-700 hover:bg-gray-50 dark:hover:bg-gray-800';
+                const hospitalOptions = hospitals.map(h => `<option value="${h}">${h}</option>`).join('');
+                
+                row.innerHTML = `
+                    <td class="p-1 sticky left-0 bg-white dark:bg-gray-800">
+                        <input type="text" class="batch-hospital" list="hospitalList${rowIndex}" placeholder="Hospital name" oninput="updateBatchTotals()">
+                        <datalist id="hospitalList${rowIndex}">${hospitalOptions}</datalist>
+                    </td>
+                    <td class="p-1"><input type="number" class="batch-cs" min="0" value="" placeholder="0" oninput="updateBatchTotals()"></td>
+                    <td class="p-1"><input type="number" class="batch-svd" min="0" value="" placeholder="0" oninput="updateBatchTotals()"></td>
+                    <td class="p-1"><input type="number" class="batch-anaemia" min="0" value="" placeholder="0" oninput="updateBatchTotals()"></td>
+                    <td class="p-1"><input type="number" class="batch-pph" min="0" value="" placeholder="0" oninput="updateBatchTotals()"></td>
+                    <td class="p-1"><input type="number" class="batch-aph" min="0" value="" placeholder="0" oninput="updateBatchTotals()"></td>
+                    <td class="p-1"><input type="number" class="batch-prolonged" min="0" value="" placeholder="0" oninput="updateBatchTotals()"></td>
+                    <td class="p-1"><input type="number" class="batch-preecl" min="0" value="" placeholder="0" oninput="updateBatchTotals()"></td>
+                    <td class="p-1"><input type="number" class="batch-eclampsia" min="0" value="" placeholder="0" oninput="updateBatchTotals()"></td>
+                    <td class="p-1"><input type="number" class="batch-ruptured" min="0" value="" placeholder="0" oninput="updateBatchTotals()"></td>
+                    <td class="p-1"><input type="number" class="batch-matdeath" min="0" value="" placeholder="0" oninput="updateBatchTotals()"></td>
+                    <td class="p-1"><input type="number" class="batch-perideath" min="0" value="" placeholder="0" oninput="updateBatchTotals()"></td>
+                    <td class="p-1"><input type="number" class="batch-refin" min="0" value="" placeholder="0" oninput="updateBatchTotals()"></td>
+                    <td class="p-1"><input type="number" class="batch-refout" min="0" value="" placeholder="0" oninput="updateBatchTotals()"></td>
+                    <td class="p-1"><input type="text" class="batch-notes" placeholder="Notes"></td>
+                `;
+                tbody.appendChild(row);
+            }
+            updateBatchTotals();
+        }
+
+        function updateBatchTotals() {
+            const rows = document.querySelectorAll('#batchTableBody tr');
+            let totals = { cs: 0, svd: 0, anaemia: 0, pph: 0, aph: 0, prolonged: 0, preecl: 0, eclampsia: 0, ruptured: 0, matdeath: 0, perideath: 0, refin: 0, refout: 0 };
+            let filledRows = 0;
+            
+            rows.forEach(row => {
+                const hospital = row.querySelector('.batch-hospital')?.value?.trim();
+                if (hospital) {
+                    filledRows++;
+                    totals.cs += parseInt(row.querySelector('.batch-cs')?.value) || 0;
+                    totals.svd += parseInt(row.querySelector('.batch-svd')?.value) || 0;
+                    totals.anaemia += parseInt(row.querySelector('.batch-anaemia')?.value) || 0;
+                    totals.pph += parseInt(row.querySelector('.batch-pph')?.value) || 0;
+                    totals.aph += parseInt(row.querySelector('.batch-aph')?.value) || 0;
+                    totals.prolonged += parseInt(row.querySelector('.batch-prolonged')?.value) || 0;
+                    totals.preecl += parseInt(row.querySelector('.batch-preecl')?.value) || 0;
+                    totals.eclampsia += parseInt(row.querySelector('.batch-eclampsia')?.value) || 0;
+                    totals.ruptured += parseInt(row.querySelector('.batch-ruptured')?.value) || 0;
+                    totals.matdeath += parseInt(row.querySelector('.batch-matdeath')?.value) || 0;
+                    totals.perideath += parseInt(row.querySelector('.batch-perideath')?.value) || 0;
+                    totals.refin += parseInt(row.querySelector('.batch-refin')?.value) || 0;
+                    totals.refout += parseInt(row.querySelector('.batch-refout')?.value) || 0;
+                }
+            });
+            
+            document.getElementById('batchRowCount').textContent = filledRows;
+            Object.keys(totals).forEach(key => {
+                const el = document.getElementById('batchTotal' + key.charAt(0).toUpperCase() + key.slice(1));
+                if (el) el.textContent = totals[key];
+            });
+        }
+
+        function clearBatchData() {
+            if (confirm('Clear all batch data?')) {
+                document.getElementById('batchTableBody').innerHTML = '';
+                batchRowCount = 0;
+                addBatchRows(10);
+            }
+        }
+
+        function importHospitals() {
+            const hospitals = JSON.parse(localStorage.getItem('hospitals') || '[]');
+            if (hospitals.length === 0) {
+                showStatus('No saved hospitals found.', 'error');
+                return;
+            }
+            
+            if (confirm(`Import ${hospitals.length} hospitals?`)) {
+                document.getElementById('batchTableBody').innerHTML = '';
+                batchRowCount = 0;
+                hospitals.forEach(hospital => {
+                    addBatchRows(1);
+                    document.querySelector('#batchTableBody tr:last-child .batch-hospital').value = hospital;
+                });
+                addBatchRows(5);
+                updateBatchTotals();
+                showStatus(`Imported ${hospitals.length} hospitals!`, 'success');
+            }
+        }
+
+        function getBatchData() {
+            const rows = document.querySelectorAll('#batchTableBody tr');
+            const data = [];
+            rows.forEach(row => {
+                const hospital = row.querySelector('.batch-hospital')?.value?.trim();
+                if (hospital) {
+                    data.push({
+                        weekStart: document.getElementById('batchWeekStart').value,
+                        weekEnd: document.getElementById('batchWeekEnd').value,
+                        subcounty: sessionData.subcounty,
+                        hospitalName: hospital,
+                        reporterName: document.getElementById('batchReporterName').value,
+                        csDeliveries: row.querySelector('.batch-cs')?.value || '0',
+                        svdDeliveries: row.querySelector('.batch-svd')?.value || '0',
+                        anaemia: row.querySelector('.batch-anaemia')?.value || '0',
+                        pph: row.querySelector('.batch-pph')?.value || '0',
+                        aph: row.querySelector('.batch-aph')?.value || '0',
+                        prolongedLabour: row.querySelector('.batch-prolonged')?.value || '0',
+                        preEclampsia: row.querySelector('.batch-preecl')?.value || '0',
+                        eclampsia: row.querySelector('.batch-eclampsia')?.value || '0',
+                        rupturedUterus: row.querySelector('.batch-ruptured')?.value || '0',
+                        maternalDeath: row.querySelector('.batch-matdeath')?.value || '0',
+                        perinatalDeath: row.querySelector('.batch-perideath')?.value || '0',
+                        referralIn: row.querySelector('.batch-refin')?.value || '0',
+                        referralOut: row.querySelector('.batch-refout')?.value || '0',
+                        notes: row.querySelector('.batch-notes')?.value || ''
+                    });
+                }
+            });
+            return data;
+        }
+
+        function reviewBatchSubmit() {
+            if (!document.getElementById('batchWeekStart').value || !document.getElementById('batchWeekEnd').value || !document.getElementById('batchReporterName').value) {
+                showStatus('Please fill in all required fields!', 'error');
+                return;
+            }
+            const data = getBatchData();
+            if (data.length === 0) {
+                showStatus('No hospital data to submit!', 'error');
+                return;
+            }
+            
+            document.getElementById('batchConfirmContent').innerHTML = `<p class="font-bold">${data.length} hospitals ready to submit</p>`;
+            document.getElementById('batchCount').textContent = data.length;
+            document.getElementById('batchConfirmModal').style.display = 'flex';
+        }
+
+        function closeBatchConfirmModal() {
+            document.getElementById('batchConfirmModal').style.display = 'none';
+        }
+
+        async function confirmBatchSubmit() {
+            closeBatchConfirmModal();
+            const data = getBatchData();
+            const scriptUrl = localStorage.getItem('googleScriptUrl');
+            
+            if (!scriptUrl) {
+                showStatus('Please set up Google Sheets first!', 'error');
+                return;
+            }
+            
+            data.forEach(row => {
+                const hospitals = JSON.parse(localStorage.getItem('hospitals') || '[]');
+                if (!hospitals.includes(row.hospitalName)) {
+                    hospitals.push(row.hospitalName);
+                    localStorage.setItem('hospitals', JSON.stringify(hospitals));
+                }
+            });
+            
+            submissionQueue = [...data];
+            await processSubmissionQueue();
+        }
+
+        async function processSubmissionQueue() {
+            if (isProcessingQueue || submissionQueue.length === 0) return;
+            isProcessingQueue = true;
+            const total = submissionQueue.length;
+            let processed = 0;
+            
+            const statusBar = document.getElementById('queueStatusBar');
+            const statusText = document.getElementById('queueStatusText');
+            const progressBar = document.getElementById('queueProgressBar');
+            statusBar.style.display = 'block';
+            
+            while (submissionQueue.length > 0) {
+                const data = submissionQueue.shift();
+                processed++;
+                statusText.innerHTML = `Submitting ${processed}/${total}: ${data.hospitalName}`;
+                progressBar.style.width = `${(processed / total) * 100}%`;
+                
+                try {
+                    await submitToSheet(data);
+                    addToSession(data);
+                    addToRecentSubmissions(data, 'success');
+                } catch (error) {
+                    addToRecentSubmissions(data, 'failed');
+                    pendingSubmissions.push(data);
+                    localStorage.setItem('pendingSubmissions', JSON.stringify(pendingSubmissions));
+                }
+                
+                if (submissionQueue.length > 0) await sleep(CONFIG.SUBMISSION_DELAY);
+            }
+            
+            isProcessingQueue = false;
+            updatePendingCount();
+            statusText.innerHTML = `<i class="fas fa-check-circle mr-2"></i>All ${total} submissions completed!`;
+            statusBar.className = 'bg-green-600 text-white py-2 px-4 text-center font-medium no-print';
+            setTimeout(() => { statusBar.style.display = 'none'; statusBar.className = 'bg-blue-600 text-white py-2 px-4 text-center font-medium no-print'; }, 5000);
+            clearBatchData();
+        }
+
+        function submitToSheet(data) {
+            return new Promise((resolve) => {
+                const scriptUrl = localStorage.getItem('googleScriptUrl');
+                const iframe = document.createElement('iframe');
+                iframe.style.display = 'none';
+                iframe.name = 'submitFrame' + Date.now();
+                document.body.appendChild(iframe);
+                
+                const form = document.createElement('form');
+                form.method = 'POST';
+                form.action = scriptUrl;
+                form.target = iframe.name;
+                form.style.display = 'none';
+                
+                Object.keys(data).forEach(key => {
+                    const input = document.createElement('input');
+                    input.type = 'hidden';
+                    input.name = key;
+                    input.value = data[key];
+                    form.appendChild(input);
+                });
+                
+                document.body.appendChild(form);
+                form.submit();
+                
+                setTimeout(() => {
+                    if (document.body.contains(iframe)) document.body.removeChild(iframe);
+                    if (document.body.contains(form)) document.body.removeChild(form);
+                    resolve();
+                }, 500);
+            });
+        }
+
+        function sleep(ms) { return new Promise(resolve => setTimeout(resolve, ms)); }
+
+        // ========== Utility Functions ==========
+        function setDefaultDates() {
+            const today = new Date();
+            const monday = new Date(today);
+            monday.setDate(today.getDate() - today.getDay() + 1);
+            const sunday = new Date(monday);
+            sunday.setDate(monday.getDate() + 6);
+            
+            const startStr = monday.toISOString().split('T')[0];
+            const endStr = sunday.toISOString().split('T')[0];
+            
+            document.getElementById('weekStart').value = startStr;
+            document.getElementById('weekEnd').value = endStr;
+            document.getElementById('batchWeekStart').value = startStr;
+            document.getElementById('batchWeekEnd').value = endStr;
+        }
+
+        function loadSavedData() {
+            const savedUrl = localStorage.getItem('googleScriptUrl');
+            if (savedUrl) document.getElementById('googleScriptUrl').value = savedUrl;
+            const lastReporter = localStorage.getItem('lastReporter');
+            if (lastReporter) {
+                document.getElementById('reporterName').value = lastReporter;
+                document.getElementById('batchReporterName').value = lastReporter;
+            }
+        }
+
+        function loadHospitals() {
+            const hospitals = JSON.parse(localStorage.getItem('hospitals') || '[]');
+            const select = document.getElementById('hospitalName');
+            hospitals.forEach(h => {
+                const option = document.createElement('option');
+                option.value = h;
+                option.textContent = h;
+                select.insertBefore(option, select.lastElementChild);
+            });
+        }
+
+        function handleHospitalChange() {
+            const select = document.getElementById('hospitalName');
+            const customInput = document.getElementById('customHospital');
+            if (select.value === 'custom') {
+                customInput.classList.remove('hidden');
+                customInput.focus();
+            } else {
+                customInput.classList.add('hidden');
+            }
+        }
+
+        function updateAllTotals() {
+            const cs = parseInt(document.getElementById('csDeliveries').value) || 0;
+            const svd = parseInt(document.getElementById('svdDeliveries').value) || 0;
+            document.getElementById('totalDeliveries').textContent = cs + svd;
+            
+            const complications = 
+                (parseInt(document.getElementById('anaemia').value) || 0) +
+                (parseInt(document.getElementById('pph').value) || 0) +
+                (parseInt(document.getElementById('aph').value) || 0) +
+                (parseInt(document.getElementById('prolongedLabour').value) || 0) +
+                (parseInt(document.getElementById('preEclampsia').value) || 0) +
+                (parseInt(document.getElementById('eclampsia').value) || 0) +
+                (parseInt(document.getElementById('rupturedUterus').value) || 0) +
+                (parseInt(document.getElementById('maternalDeath').value) || 0) +
+                (parseInt(document.getElementById('perinatalDeath').value) || 0);
+            
+            document.getElementById('totalComplications').textContent = complications;
+            updateProgress();
+        }
+
+        function updateProgress() {
+            const fields = ['weekStart', 'weekEnd', 'hospitalName', 'reporterName'];
+            let filled = 0;
+            fields.forEach(id => {
+                const el = document.getElementById(id);
+                if (el && el.value) filled++;
+            });
+            const cs = parseInt(document.getElementById('csDeliveries')?.value) || 0;
+            const svd = parseInt(document.getElementById('svdDeliveries')?.value) || 0;
+            if (cs > 0 || svd > 0) filled++;
+            
+            const percent = Math.round((filled / 5) * 100);
+            const progressBar = document.getElementById('progressBar');
+            const completionPercent = document.getElementById('completionPercent');
+            if (progressBar) progressBar.style.width = percent + '%';
+            if (completionPercent) completionPercent.textContent = percent + '%';
+        }
+
+        function setupAutosave() {
+            setInterval(() => {
+                const indicator = document.getElementById('autosaveIndicator');
+                if (indicator) {
+                    indicator.style.opacity = '1';
+                    setTimeout(() => { indicator.style.opacity = '0'; }, 2000);
+                }
+            }, CONFIG.AUTOSAVE_INTERVAL);
+        }
+
+        function updateOnlineStatus() {
+            if (navigator.onLine) {
+                document.body.classList.remove('offline');
+            } else {
+                document.body.classList.add('offline');
+            }
+        }
+
+        function updatePendingCount() {
+            const count = pendingSubmissions.length;
+            document.getElementById('pendingCount').textContent = count;
+            document.getElementById('pendingBtn').style.display = count > 0 ? 'inline-flex' : 'none';
+        }
+
+        function showPendingData() {
+            if (pendingSubmissions.length === 0) {
+                showStatus('No pending submissions!', 'success');
+                return;
+            }
+            if (confirm(`Sync ${pendingSubmissions.length} pending submission(s)?`)) {
+                submissionQueue = [...pendingSubmissions];
+                pendingSubmissions = [];
+                localStorage.setItem('pendingSubmissions', '[]');
+                processSubmissionQueue();
+            }
+        }
+
+        function checkDeathAlert() {
+            const maternal = parseInt(document.getElementById('maternalDeath').value) || 0;
+            const perinatal = parseInt(document.getElementById('perinatalDeath').value) || 0;
+            if (maternal > 0 || perinatal > 0) {
+                let text = '';
+                if (maternal > 0) text += `${maternal} Maternal Death(s)`;
+                if (maternal > 0 && perinatal > 0) text += ' and ';
+                if (perinatal > 0) text += `${perinatal} Perinatal Death(s)`;
+                document.getElementById('deathAlertText').textContent = `You are reporting ${text}.`;
+                document.getElementById('deathAlertModal').style.display = 'flex';
+            }
+        }
+
+        function closeDeathAlert() { document.getElementById('deathAlertModal').style.display = 'none'; }
+
+        function toggleDarkMode() {
+            document.documentElement.classList.toggle('dark');
+            const isDark = document.documentElement.classList.contains('dark');
+            localStorage.setItem('darkMode', isDark);
+            document.getElementById('darkModeIcon').className = isDark ? 'fas fa-sun' : 'fas fa-moon';
+            const appIcon = document.getElementById('darkModeIconApp');
+            if (appIcon) appIcon.className = isDark ? 'fas fa-sun' : 'fas fa-moon';
+        }
+
+        function toggleDashboard() {
+            const panel = document.getElementById('dashboardPanel');
+            if (panel.classList.contains('hidden')) {
+                panel.classList.remove('hidden');
+                updateDashboard();
+            } else {
+                panel.classList.add('hidden');
+            }
+        }
+
+        function updateDashboard() {
+            document.getElementById('dashTotalDeliveries').textContent = sessionData.totals.cs + sessionData.totals.svd;
+            document.getElementById('dashTotalCS').textContent = sessionData.totals.cs;
+            document.getElementById('dashTotalSVD').textContent = sessionData.totals.svd;
+            document.getElementById('dashTotalComplications').textContent = sessionData.totals.complications;
+            document.getElementById('dashAnaemia').textContent = sessionData.totals.anaemia;
+            document.getElementById('dashPPH').textContent = sessionData.totals.pph;
+            document.getElementById('dashAPH').textContent = sessionData.totals.aph;
+            document.getElementById('dashProlonged').textContent = sessionData.totals.prolonged;
+            document.getElementById('dashPreEclampsia').textContent = sessionData.totals.preEclampsia;
+            document.getElementById('dashEclampsia').textContent = sessionData.totals.eclampsia;
+            document.getElementById('dashRuptured').textContent = sessionData.totals.ruptured;
+            document.getElementById('dashMaternalDeath').textContent = sessionData.totals.maternalDeath;
+            document.getElementById('dashPerinatalDeath').textContent = sessionData.totals.perinatalDeath;
+            document.getElementById('dashReferrals').textContent = sessionData.totals.referrals;
+            
+            const hospitalsList = document.getElementById('hospitalsList');
+            if (sessionData.hospitals.size > 0) {
+                hospitalsList.innerHTML = Array.from(sessionData.hospitals).map(h => 
+                    `<span class="bg-blue-100 dark:bg-blue-900 text-blue-800 dark:text-blue-200 px-3 py-1 rounded-full text-sm">${h}</span>`
+                ).join('');
+            }
+        }
+
+        function openModal() { document.getElementById('setupModal').style.display = 'flex'; }
+        function closeModal() { document.getElementById('setupModal').style.display = 'none'; }
+
+        function saveScriptUrl() {
+            const url = document.getElementById('googleScriptUrl').value;
+            if (url) {
+                localStorage.setItem('googleScriptUrl', url);
+                showStatus('Google Sheets URL saved!', 'success');
+            }
+        }
+
+        function showStatus(message, type) {
+            const statusDiv = document.getElementById('statusMessage');
+            statusDiv.classList.remove('hidden', 'bg-green-100', 'text-green-800', 'bg-red-100', 'text-red-800');
+            statusDiv.classList.add(type === 'success' ? 'bg-green-100' : 'bg-red-100', type === 'success' ? 'text-green-800' : 'text-red-800');
+            statusDiv.innerHTML = message;
+            statusDiv.classList.remove('hidden');
+            setTimeout(() => statusDiv.classList.add('hidden'), 5000);
+        }
+
+        function resetForm() {
+            document.getElementById('maternalForm').reset();
+            document.getElementById('totalDeliveries').textContent = '0';
+            document.getElementById('totalComplications').textContent = '0';
+            document.getElementById('customHospital').classList.add('hidden');
+            document.querySelectorAll('#singleEntryMode input[type="number"]').forEach(input => input.value = '0');
+            setDefaultDates();
+            updateProgress();
+        }
+
+        function getFormData() {
+            let hospitalName = document.getElementById('hospitalName').value;
+            if (hospitalName === 'custom') hospitalName = document.getElementById('customHospital').value;
+            
+            return {
+                weekStart: document.getElementById('weekStart').value,
+                weekEnd: document.getElementById('weekEnd').value,
+                subcounty: sessionData.subcounty,
+                hospitalName: hospitalName,
+                reporterName: document.getElementById('reporterName').value,
+                csDeliveries: document.getElementById('csDeliveries').value,
+                svdDeliveries: document.getElementById('svdDeliveries').value,
+                anaemia: document.getElementById('anaemia').value,
+                pph: document.getElementById('pph').value,
+                aph: document.getElementById('aph').value,
+                prolongedLabour: document.getElementById('prolongedLabour').value,
+                preEclampsia: document.getElementById('preEclampsia').value,
+                eclampsia: document.getElementById('eclampsia').value,
+                rupturedUterus: document.getElementById('rupturedUterus').value,
+                maternalDeath: document.getElementById('maternalDeath').value,
+                perinatalDeath: document.getElementById('perinatalDeath').value,
+                referralIn: document.getElementById('referralIn').value,
+                referralOut: document.getElementById('referralOut').value,
+                notes: document.getElementById('notes').value
+            };
+        }
+
+        function closeConfirmModal() { document.getElementById('confirmModal').style.display = 'none'; }
+
+        document.getElementById('maternalForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const data = getFormData();
+            if (!data.hospitalName) {
+                showStatus('Please select a hospital!', 'error');
+                return;
+            }
+            
+            const totalDel = parseInt(data.csDeliveries) + parseInt(data.svdDeliveries);
+            document.getElementById('confirmContent').innerHTML = `
+                <div class="bg-gray-100 dark:bg-gray-700 p-4 rounded-lg">
+                    <p><strong>Hospital:</strong> ${data.hospitalName}</p>
+                    <p><strong>Deliveries:</strong> ${totalDel} (CS: ${data.csDeliveries}, SVD: ${data.svdDeliveries})</p>
+                </div>
+            `;
+            document.getElementById('confirmModal').style.display = 'flex';
+        });
+
+        async function confirmSubmit() {
+            closeConfirmModal();
+            const data = getFormData();
+            const submitBtn = document.getElementById('submitBtn');
+            submitBtn.disabled = true;
+            submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin mr-2"></i>Submitting...';
+            
+            const hospitals = JSON.parse(localStorage.getItem('hospitals') || '[]');
+            if (data.hospitalName && !hospitals.includes(data.hospitalName)) {
+                hospitals.push(data.hospitalName);
+                localStorage.setItem('hospitals', JSON.stringify(hospitals));
+            }
+            localStorage.setItem('lastReporter', data.reporterName);
+            
+            const scriptUrl = localStorage.getItem('googleScriptUrl');
+            if (!scriptUrl) {
+                showStatus('Please set up Google Sheets first!', 'error');
+                submitBtn.disabled = false;
+                submitBtn.innerHTML = '<i class="fas fa-paper-plane mr-2"></i>Review & Submit';
+                return;
+            }
+            
+            try {
+                await submitToSheet(data);
+                showStatus('<i class="fas fa-check-circle mr-2"></i>Submitted successfully!', 'success');
+                addToSession(data);
+                addToRecentSubmissions(data, 'success');
+                resetFormKeepInfo();
+            } catch (error) {
+                showStatus('Error submitting. Saved for retry.', 'error');
+                pendingSubmissions.push(data);
+                localStorage.setItem('pendingSubmissions', JSON.stringify(pendingSubmissions));
+                updatePendingCount();
+            }
+            
+            submitBtn.disabled = false;
+            submitBtn.innerHTML = '<i class="fas fa-paper-plane mr-2"></i>Review & Submit';
+        }
+
+        function addToSession(data) {
+            sessionData.hospitals.add(data.hospitalName);
+            sessionData.totals.cs += parseInt(data.csDeliveries) || 0;
+            sessionData.totals.svd += parseInt(data.svdDeliveries) || 0;
+            sessionData.totals.anaemia += parseInt(data.anaemia) || 0;
+            sessionData.totals.pph += parseInt(data.pph) || 0;
+            sessionData.totals.aph += parseInt(data.aph) || 0;
+            sessionData.totals.prolonged += parseInt(data.prolongedLabour) || 0;
+            sessionData.totals.preEclampsia += parseInt(data.preEclampsia) || 0;
+            sessionData.totals.eclampsia += parseInt(data.eclampsia) || 0;
+            sessionData.totals.ruptured += parseInt(data.rupturedUterus) || 0;
+            sessionData.totals.maternalDeath += parseInt(data.maternalDeath) || 0;
+            sessionData.totals.perinatalDeath += parseInt(data.perinatalDeath) || 0;
+            sessionData.totals.referrals += (parseInt(data.referralIn) || 0) + (parseInt(data.referralOut) || 0);
+            sessionData.totals.complications = sessionData.totals.anaemia + sessionData.totals.pph + sessionData.totals.aph +
+                                                sessionData.totals.prolonged + sessionData.totals.preEclampsia + sessionData.totals.eclampsia +
+                                                sessionData.totals.ruptured + sessionData.totals.maternalDeath + sessionData.totals.perinatalDeath;
+            updateDashboard();
+        }
+
+        function resetFormKeepInfo() {
+            const hospitalName = document.getElementById('hospitalName').value;
+            const reporterName = document.getElementById('reporterName').value;
+            const weekStart = document.getElementById('weekStart').value;
+            const weekEnd = document.getElementById('weekEnd').value;
+            resetForm();
+            document.getElementById('hospitalName').value = hospitalName;
+            document.getElementById('reporterName').value = reporterName;
+            document.getElementById('weekStart').value = weekStart;
+            document.getElementById('weekEnd').value = weekEnd;
+            updateProgress();
+        }
+
+        function addToRecentSubmissions(data, status) {
+            const container = document.getElementById('recentSubmissions');
+            const table = document.getElementById('submissionsTable');
+            container.classList.remove('hidden');
+            
+            const totalComp = parseInt(data.anaemia) + parseInt(data.pph) + parseInt(data.aph) +
+                              parseInt(data.prolongedLabour) + parseInt(data.preEclampsia) + parseInt(data.eclampsia) +
+                              parseInt(data.rupturedUterus) + parseInt(data.maternalDeath) + parseInt(data.perinatalDeath);
+            
+            const row = document.createElement('tr');
+            row.className = 'border-b dark:border-gray-700';
+            row.innerHTML = `
+                <td class="p-3">${new Date().toLocaleTimeString()}</td>
+                <td class="p-3 font-medium">${data.hospitalName}</td>
+                <td class="p-3 text-center">${data.csDeliveries}</td>
+                <td class="p-3 text-center">${data.svdDeliveries}</td>
+                <td class="p-3 text-center">${totalComp}</td>
+                <td class="p-3 text-center">
+                    <span class="px-2 py-1 rounded-full text-xs font-bold ${status === 'success' ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-800'}">
+                        ${status === 'success' ? '✓' : '✗'}
+                    </span>
+                </td>
+            `;
+            table.insertBefore(row, table.firstChild);
+        }
+
+        function printReport() { window.print(); }
+
+        function shareViaWhatsApp() {
+            const data = getFormData();
+            const message = `📋 *Weekly Maternal Health Report*
+🏥 ${data.hospitalName || 'N/A'}
+📅 ${data.weekStart} to ${data.weekEnd}
+👤 ${data.reporterName}
+
+*Deliveries:* CS: ${data.csDeliveries}, SVD: ${data.svdDeliveries}
+*Complications:* ${parseInt(data.anaemia) + parseInt(data.pph) + parseInt(data.aph) + parseInt(data.prolongedLabour) + parseInt(data.preEclampsia) + parseInt(data.eclampsia) + parseInt(data.rupturedUterus) + parseInt(data.maternalDeath) + parseInt(data.perinatalDeath)}
+*Referrals:* In: ${data.referralIn}, Out: ${data.referralOut}`;
+            
+            window.open(`https://wa.me/?text=${encodeURIComponent(message)}`, '_blank');
+        }
+
+        // Close modals on backdrop click
+        ['loginModal', 'contactModal', 'setupModal', 'confirmModal', 'batchConfirmModal'].forEach(id => {
+            document.getElementById(id)?.addEventListener('click', function(e) {
+                if (e.target === this) this.style.display = 'none';
+            });
+        });
+    </script>
+</body>
+</html>
